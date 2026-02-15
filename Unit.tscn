@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://cowynu743c2x"]
+
+[ext_resource type="Script" uid="uid://ctkhmnmcm5lcd" path="res://Unit.gd" id="1_ypl2c"]
+[ext_resource type="Texture2D" uid="uid://si0vkjwu12oi" path="res://icon.svg" id="2_lqx2h"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ypl2c"]
+size = Vector2(128, 128)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ypl2c"]
+bg_color = Color(0.16862746, 0.16862746, 0.16862746, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lqx2h"]
+bg_color = Color(0.15294118, 0.68235296, 0.3764706, 1)
+
+[node name="Unit" type="CharacterBody2D" unique_id=1577150447]
+z_index = 10
+script = ExtResource("1_ypl2c")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1593691589]
+texture = ExtResource("2_lqx2h")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1241850114]
+shape = SubResource("RectangleShape2D_ypl2c")
+
+[node name="UI" type="Node2D" parent="." unique_id=2079687215]
+
+[node name="HealthBar" type="ProgressBar" parent="UI" unique_id=1801835674]
+custom_minimum_size = Vector2(50, 8)
+offset_left = -25.0
+offset_top = -95.0
+offset_right = 25.0
+offset_bottom = -68.0
+theme_override_styles/background = SubResource("StyleBoxFlat_ypl2c")
+theme_override_styles/fill = SubResource("StyleBoxFlat_lqx2h")
+value = 100.0
+show_percentage = false
