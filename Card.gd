@@ -19,6 +19,7 @@ const UNAFFORDABLE_MODULATE: Color = Color(0.45, 0.45, 0.52, 0.75)
 @onready var cost_label: Label = $CostLabel
 
 var dragging: bool = false
+var grab_offset: Vector2 = Vector2.ZERO
 var home_position: Vector2 = Vector2.ZERO
 var home_z_index: int = 0
 var _is_affordable: bool = true
@@ -34,9 +35,7 @@ func set_affordable(affordable: bool) -> void:
 	_is_affordable = affordable
 	modulate = AFFORDABLE_MODULATE if affordable else UNAFFORDABLE_MODULATE
 	if not affordable and dragging:
-		dragging = false
-		z_index = home_z_index
-		_snap_back()
+		_end_drag()
 
 func get_unit_stats() -> Dictionary:
 	return {
@@ -50,24 +49,34 @@ func get_unit_stats() -> Dictionary:
 	}
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
-			if _is_affordable and unit_scene != null:
-				dragging = true
-				z_index = 100
-		elif dragging:
-			dragging = false
-			z_index = home_z_index
-			_attempt_drop()
-			_snap_back()
-	elif event is InputEventMouseMotion and dragging:
-		global_position += event.relative
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if _is_affordable and unit_scene != null:
+			_begin_drag()
+
+func _input(event: InputEvent) -> void:
+	if not dragging:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_attempt_drop()
+		_end_drag()
+	elif event is InputEventMouseMotion:
+		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			global_position = get_global_mouse_position() - grab_offset
+		else:
+			_end_drag()
+
+func _begin_drag() -> void:
+	dragging = true
+	grab_offset = get_global_mouse_position() - global_position
+	z_index = 100
+
+func _end_drag() -> void:
+	dragging = false
+	z_index = home_z_index
+	position = home_position
 
 func _attempt_drop() -> void:
 	var arena := get_tree().get_first_node_in_group("arena")
 	if arena == null or not arena.has_method("try_play_card"):
 		return
 	arena.try_play_card(self, get_global_mouse_position())
-
-func _snap_back() -> void:
-	position = home_position
