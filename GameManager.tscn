@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" uid="uid://dlhxgvyt5f1hm" path="res://GameManager.gd" id="1_p13vs"]
 
-[node name="GameManager" type="Node" unique_id=1631767688]
+[node name="GameManager" type="Node" unique_id=1631767688 groups=["game_manager"]]
 script = ExtResource("1_p13vs")
