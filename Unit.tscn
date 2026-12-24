@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://ctkhmnmcm5lcd" path="res://Unit.gd" id="1"]
 [ext_resource type="Script" uid="uid://lb3itqcsye4j" path="res://HitFeedback.gd" id="2"]
+[ext_resource type="Script" uid="uid://dgctfepkk2oy0" path="res://UnitMotion.gd" id="motion"]
 [ext_resource type="PackedScene" uid="uid://uxjv1vhu6xgh" path="res://HealthBar.tscn" id="3"]
 [ext_resource type="Shader" uid="uid://dj5tkpk5ygvbx" path="res://assets/shaders/hit_flash.gdshader" id="shader"]
 [ext_resource type="Texture2D" uid="uid://phbkw740knl2" path="res://assets/sprites/units/token_player.svg" id="token"]
@@ -29,6 +30,7 @@ script = ExtResource("2")
 
 [node name="Art" type="Node2D" parent="Visual"]
 use_parent_material = true
+script = ExtResource("motion")
 
 [node name="Token" type="Sprite2D" parent="Visual/Art"]
 use_parent_material = true

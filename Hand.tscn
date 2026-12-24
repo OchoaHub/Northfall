@@ -11,6 +11,7 @@
 [ext_resource type="Resource" uid="uid://c7lqqvdqjksyg" path="res://data/cards/archer.tres" id="archer"]
 [ext_resource type="Resource" uid="uid://cchwxwjngjrwu" path="res://data/cards/berserker.tres" id="berserker"]
 [ext_resource type="Resource" uid="uid://bv2arx6wjx8ij" path="res://data/cards/shieldmaiden.tres" id="shieldmaiden"]
+[ext_resource type="Resource" uid="uid://da0ltspg0m72x" path="res://data/cards/shield_thrall.tres" id="shield_thrall"]
 
 [sub_resource type="StyleBoxFlat" id="bg"]
 bg_color = Color(0.1, 0.15, 0.21, 1)
@@ -39,7 +40,7 @@ offset_right = 800.0
 offset_bottom = 160.0
 mouse_filter = 2
 script = ExtResource("1")
-deck_cards = Array[ExtResource("data")]([ExtResource("knight"), ExtResource("scout"), ExtResource("tank"), ExtResource("archer"), ExtResource("berserker"), ExtResource("shieldmaiden")])
+deck_cards = Array[ExtResource("data")]([ExtResource("knight"), ExtResource("scout"), ExtResource("tank"), ExtResource("archer"), ExtResource("berserker"), ExtResource("shieldmaiden"), ExtResource("shield_thrall")])
 
 [node name="Background" type="Panel" parent="."]
 layout_mode = 0

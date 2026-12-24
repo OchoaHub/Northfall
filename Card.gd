@@ -15,6 +15,7 @@ const DRAG_Z_INDEX: int = 10
 @onready var body: Panel = $Face/Body
 @onready var icon_rect: TextureRect = $Face/Body/Icon
 @onready var name_label: Label = $Face/Body/NameLabel
+@onready var squad_label: Label = $Face/SquadLabel
 @onready var cost_label: Label = $Face/CostBadge/CostLabel
 
 var data: CardData = null
@@ -31,6 +32,9 @@ func assign(card_data: CardData) -> void:
 	icon_rect.texture = data.icon
 	name_label.text = data.card_name
 	cost_label.text = str(data.elixir_cost)
+	squad_label.text = "x%d" % data.squad_size()
+	squad_label.visible = data.squad_size() > 1
+	tooltip_text = " · ".join([data.role, data.target_type].filter(func(text: String) -> bool: return not text.is_empty()))
 	icon_rect.scale = Vector2.ONE * 0.4
 	create_tween().tween_property(icon_rect, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 

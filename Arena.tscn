@@ -24,6 +24,7 @@
 [ext_resource type="Resource" uid="uid://c7lqqvdqjksyg" path="res://data/cards/archer.tres" id="archer"]
 [ext_resource type="Resource" uid="uid://cchwxwjngjrwu" path="res://data/cards/berserker.tres" id="berserker"]
 [ext_resource type="Resource" uid="uid://bv2arx6wjx8ij" path="res://data/cards/shieldmaiden.tres" id="shieldmaiden"]
+[ext_resource type="Resource" uid="uid://da0ltspg0m72x" path="res://data/cards/shield_thrall.tres" id="shield_thrall"]
 
 [node name="Arena" type="Node2D" groups=["arena"]]
 script = ExtResource("1")
@@ -250,7 +251,7 @@ script = ExtResource("elixir")
 
 [node name="EnemySpawner" type="Node" parent="."]
 script = ExtResource("spawner")
-cards = Array[ExtResource("data")]([ExtResource("knight"), ExtResource("scout"), ExtResource("tank"), ExtResource("archer"), ExtResource("berserker"), ExtResource("shieldmaiden")])
+cards = Array[ExtResource("data")]([ExtResource("knight"), ExtResource("scout"), ExtResource("tank"), ExtResource("archer"), ExtResource("berserker"), ExtResource("shieldmaiden"), ExtResource("shield_thrall")])
 
 [node name="UI" type="CanvasLayer" parent="."]
 

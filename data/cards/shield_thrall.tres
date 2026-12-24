@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://da0ltspg0m72x"]
+
+[ext_resource type="Script" uid="uid://bpgb4vmjccmu2" path="res://CardData.gd" id="1_data"]
+[ext_resource type="Texture2D" uid="uid://djq5h30ykuflv" path="res://assets/sprites/units/shield_thrall_player.svg" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://dhh83fpku5hs5" path="res://assets/sprites/units/shield_thrall_enemy.svg" id="3_enemy"]
+
+[resource]
+script = ExtResource("1_data")
+card_name = "Thrall de Escudo"
+role = "Enjambre / Bait"
+target_type = "Tierra"
+icon = ExtResource("2_icon")
+enemy_icon = ExtResource("3_enemy")
+elixir_cost = 2
+max_health = 38
+damage = 8
+speed = 240.0
+attack_range = 30.0
+attack_cooldown = 1.0
+visual_scale = 0.7
+formation = PackedVector2Array(0, -10, -28, 14, 28, 14)
+walk_bob_height = 5.0
+walk_tilt_degrees = 7.0
+lunge_distance = 11.0

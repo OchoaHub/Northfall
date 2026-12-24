@@ -5,6 +5,8 @@ const PLAYER_TOKEN: Texture2D = preload("res://assets/sprites/units/token_player
 const ENEMY_TOKEN: Texture2D = preload("res://assets/sprites/units/token_enemy.svg")
 const BASE_BODY_RADIUS: float = 24.0
 const SEPARATION_SPEED: float = 130.0
+const MIN_PACE_VARIATION: float = 0.05
+const MAX_PACE_VARIATION: float = 0.1
 const FIELD: Rect2 = Rect2(24.0, 40.0, 752.0, 980.0)
 
 @export var card: CardData
@@ -12,7 +14,7 @@ const FIELD: Rect2 = Rect2(24.0, 40.0, 752.0, 980.0)
 
 @onready var entity: Entity = Entity.new()
 @onready var visual: HitFeedback = $Visual
-@onready var art: Node2D = $Visual/Art
+@onready var motion: UnitMotion = $Visual/Art
 @onready var token: Sprite2D = $Visual/Art/Token
 @onready var figure: Sprite2D = $Visual/Art/Figure
 @onready var health_bar: HealthBar = $HealthBar
@@ -21,15 +23,19 @@ const FIELD: Rect2 = Rect2(24.0, 40.0, 752.0, 980.0)
 
 var target: Node2D = null
 var attack_timer: float = 0.0
+var squad_member: int = 0
+var pace: float = 1.0
 
-func configure(assigned_card: CardData, assigned_team: int) -> void:
+func configure(assigned_card: CardData, assigned_team: int, assigned_member: int = 0) -> void:
 	card = assigned_card
 	team = assigned_team
+	squad_member = assigned_member
 
 func _ready() -> void:
 	add_child(entity)
 	entity.setup(self, card.max_health, team)
 	entity.health_changed.connect(_on_health_changed)
+	_vary_motion()
 	_apply_visuals()
 	game_manager.register_combatant(self)
 
@@ -40,11 +46,11 @@ func _physics_process(delta: float) -> void:
 	attack_timer = maxf(attack_timer - delta, 0.0)
 	target = game_manager.find_nearest_enemy(global_position, team)
 	velocity = _separation_velocity()
-	if target != null:
-		if _is_in_attack_range(target):
-			_attack(target)
-		else:
-			velocity += _heading_to(target) * card.speed
+	motion.is_walking = target != null and not _is_in_attack_range(target)
+	if motion.is_walking:
+		velocity += _heading_to(target) * card.speed * pace
+	elif target != null:
+		_attack(target)
 	_move()
 
 func take_damage(amount: int) -> void:
@@ -64,6 +70,7 @@ func _attack(victim: Node2D) -> void:
 	if attack_timer > 0.0:
 		return
 	attack_timer = card.attack_cooldown
+	motion.lunge(global_position.direction_to(victim.global_position))
 	victim.take_damage(card.damage)
 
 func _heading_to(destination: Node2D) -> Vector2:
@@ -103,10 +110,18 @@ func _move() -> void:
 	move_and_slide()
 	global_position = river.constrain(previous, global_position).clamp(FIELD.position, FIELD.end)
 
+func _vary_motion() -> void:
+	var phase: float = TAU * squad_member / card.squad_size()
+	if card.squad_size() > 1:
+		var variation: float = randf_range(MIN_PACE_VARIATION, MAX_PACE_VARIATION)
+		pace = 1.0 + (variation if squad_member % 2 == 0 else -variation)
+		phase += randf_range(-0.5, 0.5)
+	motion.setup(card, phase, pace)
+
 func _apply_visuals() -> void:
 	token.texture = PLAYER_TOKEN if team == Team.PLAYER else ENEMY_TOKEN
-	figure.texture = card.icon
-	art.scale = Vector2.ONE * card.visual_scale
+	figure.texture = card.icon_for(team)
+	motion.scale = Vector2.ONE * card.visual_scale
 	health_bar.position.y = -44.0 * card.visual_scale - health_bar.size.y
 	health_bar.set_team(team)
 	health_bar.show_health(entity.health, entity.max_health)

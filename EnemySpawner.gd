@@ -9,6 +9,7 @@ const SPAWN_TOP: float = 340.0
 const SPAWN_BOTTOM: float = 440.0
 
 @export var cards: Array[CardData] = []
+@export var valid_area: Rect2 = Rect2(40.0, 60.0, 720.0, 400.0)
 @export var initial_delay: float = 2.5
 @export var interval: float = 4.0
 

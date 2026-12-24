@@ -17,7 +17,7 @@ var match_ended: bool = false
 func _ready() -> void:
 	player_king.get_entity().died.connect(_finish_match.bind(false))
 	enemy_king.get_entity().died.connect(_finish_match.bind(true))
-	enemy_spawner.spawn_requested.connect(_spawn_unit.bind(Team.ENEMY))
+	enemy_spawner.spawn_requested.connect(_spawn_squad.bind(enemy_spawner.valid_area, Team.ENEMY))
 	elixir.changed.connect(_on_elixir_changed)
 	hand.card_dragged.connect(_on_card_dragged)
 	hand.card_dropped.connect(_on_card_dropped)
@@ -35,7 +35,7 @@ func _on_card_dropped(card: Card, pointer: Vector2) -> void:
 	if not can_play(card.data, pointer):
 		return
 	var played: CardData = card.data
-	_spawn_unit(played, pointer, Team.PLAYER)
+	_spawn_squad(played, pointer, spawn_zone.valid_area, Team.PLAYER)
 	hand.cycle(card)
 	elixir.spend(played.elixir_cost)
 
@@ -43,11 +43,13 @@ func _on_elixir_changed(amount: float) -> void:
 	elixir_bar.show_amount(amount)
 	hand.show_affordable(elixir)
 
-func _spawn_unit(card: CardData, world_position: Vector2, team: int) -> void:
-	var unit: Unit = UNIT_SCENE.instantiate()
-	unit.configure(card, team)
-	unit.position = world_position
-	battlefield.add_child(unit)
+func _spawn_squad(card: CardData, center: Vector2, area: Rect2, team: int) -> void:
+	var positions: PackedVector2Array = card.formation_within(center, area)
+	for member in positions.size():
+		var unit: Unit = UNIT_SCENE.instantiate()
+		unit.configure(card, team, member)
+		unit.position = positions[member]
+		battlefield.add_child(unit)
 
 func _finish_match(player_won: bool) -> void:
 	if match_ended:

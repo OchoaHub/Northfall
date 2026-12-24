@@ -48,9 +48,9 @@ func _draw() -> void:
 func _draw_ghost() -> void:
 	var is_valid: bool = contains(_pointer)
 	var color: Color = VALID_COLOR if is_valid else INVALID_COLOR
-	draw_circle(_pointer, RING_RADIUS, Color(color, 0.35))
-	draw_texture_rect(_card.icon, Rect2(_pointer - GHOST_SIZE * 0.5, GHOST_SIZE), false, Color(1.0, 1.0, 1.0, 0.85))
-	draw_arc(_pointer, RING_RADIUS, 0.0, TAU, 48, color, 5.0, true)
+	var positions: PackedVector2Array = _card.formation_within(_pointer, valid_area) if is_valid else _card.formation_at(_pointer)
+	for member_position in positions:
+		_draw_member(member_position, color)
 	if is_valid:
 		return
 	var diagonal: Vector2 = Vector2.ONE.normalized() * RING_RADIUS
@@ -59,3 +59,10 @@ func _draw_ghost() -> void:
 	var text_position: Vector2 = _pointer + Vector2(-100.0, -RING_RADIUS - 12.0)
 	draw_string_outline(font, text_position, "INVALID ZONE", HORIZONTAL_ALIGNMENT_CENTER, 200.0, 20, 8, Color(0.1, 0.03, 0.05))
 	draw_string(font, text_position, "INVALID ZONE", HORIZONTAL_ALIGNMENT_CENTER, 200.0, 20, Color.WHITE)
+
+func _draw_member(center: Vector2, color: Color) -> void:
+	var radius: float = RING_RADIUS * _card.visual_scale
+	var size: Vector2 = GHOST_SIZE * _card.visual_scale
+	draw_circle(center, radius, Color(color, 0.35))
+	draw_texture_rect(_card.icon, Rect2(center - size * 0.5, size), false, Color(1.0, 1.0, 1.0, 0.85))
+	draw_arc(center, radius, 0.0, TAU, 48, color, 4.0, true)
