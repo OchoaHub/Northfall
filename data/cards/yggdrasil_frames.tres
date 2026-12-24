@@ -1,0 +1,72 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/yggdrasil/idle_0.png" id="i0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/yggdrasil/idle_1.png" id="i1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/yggdrasil/idle_2.png" id="i2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/yggdrasil/idle_3.png" id="i3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/yggdrasil/cast_0.png" id="c0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/yggdrasil/cast_1.png" id="c1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/yggdrasil/cast_2.png" id="c2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/yggdrasil/cast_3.png" id="c3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/yggdrasil/death_0.png" id="d0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/yggdrasil/death_1.png" id="d1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/yggdrasil/death_2.png" id="d2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/yggdrasil/death_3.png" id="d3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/yggdrasil/death_4.png" id="d4"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("c0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("c1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("c2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("c3")
+}],
+"loop": false,
+"name": &"cast",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("d0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("d1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("d2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("d3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("d4")
+}],
+"loop": false,
+"name": &"death",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("i0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("i1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("i2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("i3")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 4.5
+}]

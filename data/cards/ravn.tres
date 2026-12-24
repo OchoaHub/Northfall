@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" uid="uid://bpgb4vmjccmu2" path="res://CardData.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/ravn/portrait.png" id="2_icon"]
+[ext_resource type="SpriteFrames" path="res://data/cards/ravn_frames.tres" id="3_frames"]
+
+[resource]
+script = ExtResource("1_data")
+card_name = "Ravn"
+role = "Tropa aérea"
+target_type = "Tierra y Aire"
+description = "Dos cuervos veloces que cruzan el río volando para ciclar o distraer."
+kind = 0
+icon = ExtResource("2_icon")
+elixir_cost = 1
+max_health = 34
+damage = 9
+speed = 230.0
+attack_range = 30.0
+attack_cooldown = 0.95
+is_flying = true
+targets_air = true
+sprite_frames = ExtResource("3_frames")
+animated_scale = 0.5
+visual_scale = 0.68
+formation = PackedVector2Array(-18, 0, 18, 0)

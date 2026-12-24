@@ -1,0 +1,26 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/spells/thors_vrede/impact_0.png" id="f0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/spells/thors_vrede/impact_1.png" id="f1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/spells/thors_vrede/impact_2.png" id="f2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/spells/thors_vrede/impact_3.png" id="f3"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("f0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f3")
+}],
+"loop": false,
+"name": &"impact",
+"speed": 8.5
+}]

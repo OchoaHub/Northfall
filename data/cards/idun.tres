@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" uid="uid://bpgb4vmjccmu2" path="res://CardData.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/idun/portrait.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/projectiles/golden_apple.png" id="3_apple"]
+[ext_resource type="SpriteFrames" path="res://data/cards/idun_frames.tres" id="4_frames"]
+
+[resource]
+script = ExtResource("1_data")
+card_name = "Idun"
+role = "Soporte a distancia"
+target_type = "Tierra y Aire"
+description = "Lanza manzanas doradas a tierra y aire; al morir cura a aliados cercanos."
+kind = 0
+icon = ExtResource("2_icon")
+elixir_cost = 2
+max_health = 72
+damage = 13
+speed = 145.0
+attack_range = 145.0
+attack_cooldown = 0.9
+is_flying = false
+targets_air = true
+death_heal_radius = 100.0
+death_heal_amount = 55
+projectile_art = ExtResource("3_apple")
+sprite_frames = ExtResource("4_frames")
+animated_scale = 0.58
+visual_scale = 0.85

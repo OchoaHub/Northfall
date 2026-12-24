@@ -20,13 +20,14 @@
 [ext_resource type="Texture2D" uid="uid://bxyq0rjiff2if" path="res://assets/sprites/towers/enemy_watchtower.svg" id="enemy_watchtower"]
 [ext_resource type="Texture2D" uid="uid://c3jpcy2gmp5y1" path="res://assets/sprites/towers/enemy_fortress.svg" id="enemy_fortress"]
 [ext_resource type="Script" uid="uid://bpgb4vmjccmu2" path="res://CardData.gd" id="data"]
-[ext_resource type="Resource" uid="uid://cqx4kqpjsgyjj" path="res://data/cards/knight.tres" id="knight"]
-[ext_resource type="Resource" uid="uid://2lal4ktuq6k8" path="res://data/cards/scout.tres" id="scout"]
-[ext_resource type="Resource" uid="uid://be635b1pjb0sw" path="res://data/cards/tank.tres" id="tank"]
-[ext_resource type="Resource" uid="uid://c7lqqvdqjksyg" path="res://data/cards/archer.tres" id="archer"]
-[ext_resource type="Resource" uid="uid://cchwxwjngjrwu" path="res://data/cards/berserker.tres" id="berserker"]
-[ext_resource type="Resource" uid="uid://bv2arx6wjx8ij" path="res://data/cards/shieldmaiden.tres" id="shieldmaiden"]
 [ext_resource type="Resource" uid="uid://da0ltspg0m72x" path="res://data/cards/shield_thrall.tres" id="shield_thrall"]
+[ext_resource type="Resource" path="res://data/cards/skoldmo.tres" id="skoldmo"]
+[ext_resource type="Resource" path="res://data/cards/ulfhednar.tres" id="ulfhednar"]
+[ext_resource type="Resource" path="res://data/cards/thors_vrede.tres" id="thors_vrede"]
+[ext_resource type="Resource" path="res://data/cards/yggdrasil.tres" id="yggdrasil"]
+[ext_resource type="Resource" path="res://data/cards/ravn.tres" id="ravn"]
+[ext_resource type="Resource" path="res://data/cards/einherjar.tres" id="einherjar"]
+[ext_resource type="Resource" path="res://data/cards/idun.tres" id="idun"]
 
 [node name="Arena" type="Node2D" groups=["arena"]]
 script = ExtResource("1")
@@ -242,7 +243,7 @@ script = ExtResource("elixir")
 
 [node name="EnemyCommander" type="Node" parent="."]
 script = ExtResource("commander")
-cards = Array[ExtResource("data")]([ExtResource("knight"), ExtResource("scout"), ExtResource("tank"), ExtResource("archer"), ExtResource("berserker"), ExtResource("shieldmaiden"), ExtResource("shield_thrall")])
+cards = Array[ExtResource("data")]([ExtResource("shield_thrall"), ExtResource("skoldmo"), ExtResource("ulfhednar"), ExtResource("thors_vrede"), ExtResource("yggdrasil"), ExtResource("ravn"), ExtResource("einherjar"), ExtResource("idun")])
 
 [node name="Elixir" type="Node" parent="EnemyCommander"]
 script = ExtResource("elixir")

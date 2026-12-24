@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" uid="uid://bpgb4vmjccmu2" path="res://CardData.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/sprites/spells/thors_vrede/portrait.png" id="2_icon"]
+[ext_resource type="SpriteFrames" path="res://data/cards/thors_vrede_frames.tres" id="3_frames"]
+
+[resource]
+script = ExtResource("1_data")
+card_name = "Thors Vrede"
+role = "Hechizo de área"
+target_type = "Tierra y Aire"
+description = "Rayo de Thor lanzable en cualquier casilla. Daño reducido a torres."
+kind = 1
+icon = ExtResource("2_icon")
+elixir_cost = 4
+max_health = 0
+damage = 115
+speed = 0.0
+attack_range = 0.0
+attack_cooldown = 0.0
+is_flying = false
+targets_air = true
+spell_radius = 105.0
+tower_damage_ratio = 0.38
+sprite_frames = ExtResource("3_frames")
+animated_scale = 1.0
+visual_scale = 1.0

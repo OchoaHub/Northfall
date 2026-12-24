@@ -39,6 +39,19 @@ func take_damage(amount: int) -> void:
 	if health <= 0:
 		die()
 
+func heal(amount: int) -> int:
+	if _is_dead or amount <= 0 or health >= max_health:
+		return 0
+	var previous: int = health
+	health = mini(health + amount, max_health)
+	health_changed.emit(health, max_health)
+	return health - previous
+
+func revive(new_health: int) -> void:
+	_is_dead = false
+	health = clampi(new_health, 1, max_health)
+	health_changed.emit(health, max_health)
+
 func die() -> void:
 	if _is_dead:
 		return

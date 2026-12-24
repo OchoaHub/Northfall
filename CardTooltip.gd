@@ -36,6 +36,11 @@ func _appear() -> void:
 	global_position = Vector2(clampf(x, SCREEN_MARGIN, limit), _anchor.y - size.y - GAP)
 
 func _describe_stats(card: CardData) -> String:
+	if card.is_spell():
+		var radius_tiles: float = card.spell_radius / ArenaGrid.TILE_SIZE
+		return "Daño %d   A torres %d   Radio %.1f cas." % [card.damage, card.tower_damage(), radius_tiles]
+	if card.is_structure():
+		return "Vida %d   Duración %d s   Raíz cada %.0f s" % [card.max_health, int(round(card.structure_lifetime)), card.root_interval]
 	var health: String = str(card.max_health)
 	if card.squad_size() > 1:
 		health = "%d x %d" % [card.squad_size(), card.max_health]

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" uid="uid://bpgb4vmjccmu2" path="res://CardData.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/sprites/structures/yggdrasil/portrait.png" id="2_icon"]
+[ext_resource type="SpriteFrames" path="res://data/cards/yggdrasil_frames.tres" id="3_frames"]
+
+[resource]
+script = ExtResource("1_data")
+card_name = "Yggdrasil"
+role = "Estructura / Control"
+target_type = "Tierra"
+description = "Árbol ancestral que inmoviliza con raíces cada 4 s a enemigos cercanos."
+kind = 2
+icon = ExtResource("2_icon")
+elixir_cost = 6
+max_health = 320
+damage = 0
+speed = 0.0
+attack_range = 0.0
+attack_cooldown = 0.0
+is_flying = false
+targets_air = false
+structure_footprint = Vector2i(2, 2)
+structure_lifetime = 38.0
+root_interval = 4.0
+root_duration = 2.2
+root_range = 145.0
+sprite_frames = ExtResource("3_frames")
+animated_scale = 0.78
+visual_scale = 1.35
