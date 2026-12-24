@@ -6,6 +6,7 @@ signal health_changed(current: int, max_value: int)
 
 @export var max_health: int = 100
 @export var team: int = 0
+@export var auto_free_owner: bool = true
 
 var health: int = 0
 var owner_node: Node = null
@@ -43,5 +44,5 @@ func die() -> void:
 		return
 	_is_dead = true
 	died.emit()
-	if owner_node and is_instance_valid(owner_node):
+	if auto_free_owner and owner_node and is_instance_valid(owner_node):
 		owner_node.queue_free()

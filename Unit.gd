@@ -8,15 +8,20 @@ const SEPARATION_SPEED: float = 130.0
 const MIN_PACE_VARIATION: float = 0.05
 const MAX_PACE_VARIATION: float = 0.1
 const STEER_MARGIN: float = 4.0
+const DEATH_HOLD_TIME: float = 0.18
+const DEATH_FADE_TIME: float = 0.35
 
 @export var card: CardData
 @export var team: int = Team.PLAYER
 
 @onready var entity: Entity = Entity.new()
+@onready var collision_shape: CollisionShape2D = $CollisionShape2D
+@onready var team_ring: TeamRing = $TeamRing
 @onready var visual: HitFeedback = $Visual
 @onready var motion: UnitMotion = $Visual/Art
 @onready var token: Sprite2D = $Visual/Art/Token
 @onready var figure: Sprite2D = $Visual/Art/Figure
+@onready var animated_sprite: AnimatedSprite2D = $Visual/Art/AnimatedSprite
 @onready var health_bar: HealthBar = $HealthBar
 @onready var game_manager: Node = get_tree().get_first_node_in_group("game_manager")
 @onready var projectile_layer: Node = get_tree().get_first_node_in_group("projectile_layer")
@@ -27,6 +32,8 @@ var target: Node2D = null
 var attack_timer: float = 0.0
 var squad_member: int = 0
 var pace: float = 1.0
+var _uses_animation: bool = false
+var _dying: bool = false
 
 func configure(assigned_card: CardData, assigned_team: int, assigned_member: int = 0) -> void:
 	card = assigned_card
@@ -34,17 +41,23 @@ func configure(assigned_card: CardData, assigned_team: int, assigned_member: int
 	squad_member = assigned_member
 
 func _ready() -> void:
+	_uses_animation = card.sprite_frames != null
 	add_child(entity)
+	if _uses_animation and card.sprite_frames.has_animation(&"death"):
+		entity.auto_free_owner = false
+		entity.died.connect(_on_died, CONNECT_ONE_SHOT)
 	entity.setup(self, card.max_health, team)
 	entity.health_changed.connect(_on_health_changed)
-	_vary_motion()
 	_apply_visuals()
+	_vary_motion()
 	game_manager.register_combatant(self)
 
 func _exit_tree() -> void:
 	game_manager.unregister_combatant(self)
 
 func _physics_process(delta: float) -> void:
+	if _dying:
+		return
 	attack_timer = maxf(attack_timer - delta, 0.0)
 	if not _is_engaged():
 		target = game_manager.find_nearest_enemy(global_position, team)
@@ -55,6 +68,8 @@ func _physics_process(delta: float) -> void:
 	elif target != null:
 		_attack(target)
 	_move()
+	if _uses_animation:
+		_sync_animation()
 
 func take_damage(amount: int) -> void:
 	entity.take_damage(amount)
@@ -81,11 +96,31 @@ func _attack(victim: Node2D) -> void:
 	if attack_timer > 0.0:
 		return
 	attack_timer = card.attack_cooldown
-	motion.lunge(global_position.direction_to(victim.global_position))
+	if _uses_animation:
+		if absf(victim.global_position.x - global_position.x) > 2.0:
+			animated_sprite.flip_h = victim.global_position.x < global_position.x
+		animated_sprite.frame = 0
+		animated_sprite.play(&"attack")
+	else:
+		motion.lunge(global_position.direction_to(victim.global_position))
 	if card.projectile_art == null:
 		victim.take_damage(card.damage)
 	else:
 		Projectile.launch(projectile_layer, card.projectile_art, global_position, victim, card.damage)
+
+func _sync_animation() -> void:
+	if animated_sprite.animation == &"attack" and animated_sprite.is_playing():
+		return
+	if motion.is_walking:
+		if absf(velocity.x) > 8.0:
+			animated_sprite.flip_h = velocity.x < 0.0
+		if animated_sprite.animation != &"walk" or not animated_sprite.is_playing():
+			animated_sprite.play(&"walk")
+	else:
+		if animated_sprite.animation != &"walk":
+			animated_sprite.animation = &"walk"
+		animated_sprite.pause()
+		animated_sprite.frame = 0
 
 func _heading_to(destination: Node2D) -> Vector2:
 	var waypoint: Vector2 = river.next_waypoint(global_position, destination.global_position)
@@ -131,13 +166,32 @@ func _vary_motion() -> void:
 		var variation: float = randf_range(MIN_PACE_VARIATION, MAX_PACE_VARIATION)
 		pace = 1.0 + (variation if squad_member % 2 == 0 else -variation)
 		phase += randf_range(-0.5, 0.5)
-	motion.setup(card, phase, pace)
+	if _uses_animation:
+		motion.set_process(false)
+		animated_sprite.speed_scale = pace
+		animated_sprite.play(&"walk")
+		var frame_count: int = animated_sprite.sprite_frames.get_frame_count(&"walk")
+		if frame_count > 1:
+			animated_sprite.set_frame_and_progress(squad_member % frame_count, randf())
+	else:
+		motion.setup(card, phase, pace)
 
 func _apply_visuals() -> void:
-	token.texture = PLAYER_TOKEN if team == Team.PLAYER else ENEMY_TOKEN
-	figure.texture = card.icon_for(team)
-	motion.scale = Vector2.ONE * card.visual_scale
-	health_bar.position.y = -44.0 * card.visual_scale - health_bar.size.y
+	if _uses_animation:
+		token.visible = false
+		figure.visible = false
+		animated_sprite.visible = true
+		animated_sprite.sprite_frames = card.sprite_frames
+		animated_sprite.scale = Vector2.ONE * card.animated_scale
+		motion.scale = Vector2.ONE
+		team_ring.visible = true
+		team_ring.configure(team, get_body_radius())
+		health_bar.position.y = -58.0 - health_bar.size.y
+	else:
+		token.texture = PLAYER_TOKEN if team == Team.PLAYER else ENEMY_TOKEN
+		figure.texture = card.icon_for(team)
+		motion.scale = Vector2.ONE * card.visual_scale
+		health_bar.position.y = -44.0 * card.visual_scale - health_bar.size.y
 	health_bar.set_team(team)
 	health_bar.show_health(entity.health, entity.max_health)
 	health_bar.visible = false
@@ -146,3 +200,20 @@ func _on_health_changed(current: int, maximum: int) -> void:
 	health_bar.show_health(current, maximum)
 	health_bar.visible = current < maximum
 	visual.play()
+
+func _on_died() -> void:
+	_dying = true
+	set_physics_process(false)
+	game_manager.unregister_combatant(self)
+	collision_shape.set_deferred("disabled", true)
+	health_bar.visible = false
+	z_index = -1
+	animated_sprite.speed_scale = 1.0
+	animated_sprite.play(&"death")
+	animated_sprite.animation_finished.connect(_fade_out_corpse, CONNECT_ONE_SHOT)
+
+func _fade_out_corpse() -> void:
+	var tween: Tween = create_tween()
+	tween.tween_interval(DEATH_HOLD_TIME)
+	tween.tween_property(self, "modulate:a", 0.0, DEATH_FADE_TIME)
+	tween.tween_callback(queue_free)

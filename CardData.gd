@@ -16,6 +16,8 @@ const BASE_BODY_RADIUS: float = 24.0
 @export var attack_range: float = 36.0
 @export var attack_cooldown: float = 0.9
 @export var projectile_art: Texture2D
+@export var sprite_frames: SpriteFrames
+@export var animated_scale: float = 0.56
 @export var visual_scale: float = 1.0
 @export var formation: PackedVector2Array = PackedVector2Array([Vector2.ZERO])
 @export var walk_bob_height: float = 0.0
