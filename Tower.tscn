@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://cbqhjyov1imjq" path="res://assets/sprites/towers/player_watchtower.svg" id="art"]
 
 [sub_resource type="CircleShape2D" id="body"]
-radius = 50.0
+radius = 44.0
 
 [sub_resource type="CircleShape2D" id="range"]
 radius = 230.0
@@ -41,13 +41,13 @@ punch_scale = 1.06
 
 [node name="Sprite2D" type="Sprite2D" parent="Visual"]
 use_parent_material = true
-position = Vector2(0, -8)
-scale = Vector2(0.45, 0.45)
+position = Vector2(0, -10)
+scale = Vector2(0.375, 0.375)
 texture = ExtResource("art")
 
 [node name="HealthBar" parent="." instance=ExtResource("3")]
-offset_left = -48.0
-offset_top = -100.0
-offset_right = 48.0
-offset_bottom = -78.0
+offset_left = -45.0
+offset_top = -82.0
+offset_right = 45.0
+offset_bottom = -60.0
 show_numbers = true

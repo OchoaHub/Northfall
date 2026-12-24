@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://ctkhmnmcm5lcd" path="res://Unit.gd" id="1"]
 [ext_resource type="Script" uid="uid://lb3itqcsye4j" path="res://HitFeedback.gd" id="2"]
 [ext_resource type="Script" uid="uid://dgctfepkk2oy0" path="res://UnitMotion.gd" id="motion"]
+[ext_resource type="Script" path="res://TeamRing.gd" id="team_ring"]
 [ext_resource type="PackedScene" uid="uid://uxjv1vhu6xgh" path="res://HealthBar.tscn" id="3"]
 [ext_resource type="Shader" uid="uid://dj5tkpk5ygvbx" path="res://assets/shaders/hit_flash.gdshader" id="shader"]
 [ext_resource type="Texture2D" uid="uid://phbkw740knl2" path="res://assets/sprites/units/token_player.svg" id="token"]
@@ -24,6 +25,11 @@ script = ExtResource("1")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("body")
 
+[node name="TeamRing" type="Node2D" parent="."]
+visible = false
+position = Vector2(0, 4)
+script = ExtResource("team_ring")
+
 [node name="Visual" type="Node2D" parent="." groups=["hit_feedback"]]
 material = SubResource("flash")
 script = ExtResource("2")
@@ -43,6 +49,12 @@ use_parent_material = true
 position = Vector2(0, -5)
 scale = Vector2(0.25, 0.25)
 texture = ExtResource("figure")
+
+[node name="AnimatedSprite" type="AnimatedSprite2D" parent="Visual/Art"]
+visible = false
+use_parent_material = true
+position = Vector2(0, 6)
+offset = Vector2(0, -68)
 
 [node name="HealthBar" parent="." instance=ExtResource("3")]
 visible = false

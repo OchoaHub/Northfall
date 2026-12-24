@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b16sqk501i2gj"]
 
 [ext_resource type="Script" uid="uid://cffqsipfb7ajm" path="res://Arena.gd" id="1"]
+[ext_resource type="Script" path="res://ArenaGrid.gd" id="arena_grid_script"]
 [ext_resource type="Script" uid="uid://b1vw25fvx2lfw" path="res://River.gd" id="river_script"]
 [ext_resource type="Script" uid="uid://b5chun3tve5u7" path="res://SpawnZone.gd" id="zone"]
 [ext_resource type="Script" uid="uid://bgysxfrqbgiwm" path="res://Elixir.gd" id="elixir"]
@@ -38,41 +39,27 @@ scale = Vector2(0.5, 0.5)
 texture = ExtResource("ground")
 centered = false
 
-[node name="SpawnLine" type="ColorRect" parent="Ground"]
-offset_top = 607.0
-offset_right = 800.0
-offset_bottom = 611.0
-mouse_filter = 2
-color = Color(0.18, 0.5, 0.85, 0.7)
-
-[node name="SpawnZoneLabel" type="Label" parent="Ground"]
-offset_left = 280.0
-offset_top = 656.0
-offset_right = 520.0
-offset_bottom = 682.0
-theme_override_colors/font_color = Color(0.13, 0.37, 0.62, 0.9)
-theme_override_font_sizes/font_size = 18
-text = "YOUR SPAWN ZONE"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="ArenaGrid" type="Node2D" parent="." groups=["arena_grid"]]
+z_index = -15
+script = ExtResource("arena_grid_script")
 
 [node name="River" type="Node2D" parent="." groups=["river"]]
 z_index = -10
 script = ExtResource("river_script")
 
 [node name="Water" type="Sprite2D" parent="River"]
-position = Vector2(400, 540)
-scale = Vector2(0.5, 0.5)
+position = Vector2(400, 524)
+scale = Vector2(0.3375, 0.295)
 texture = ExtResource("river")
 
 [node name="LeftBridge" type="Sprite2D" parent="River"]
-position = Vector2(200, 540)
-scale = Vector2(0.46, 0.5)
+position = Vector2(220, 524)
+scale = Vector2(0.25, 0.27)
 texture = ExtResource("bridge")
 
 [node name="RightBridge" type="Sprite2D" parent="River"]
-position = Vector2(600, 540)
-scale = Vector2(0.46, 0.5)
+position = Vector2(580, 524)
+scale = Vector2(0.25, 0.27)
 texture = ExtResource("bridge")
 
 [node name="Battlefield" type="Node2D" parent="."]
@@ -82,134 +69,134 @@ y_sort_enabled = true
 y_sort_enabled = true
 
 [node name="Pine1" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(28, 130)
+position = Vector2(36, 130)
 scale = Vector2(0.42, 0.42)
 texture = ExtResource("pine")
 offset = Vector2(0, -92)
 
 [node name="Pine2" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(66, 88)
-scale = Vector2(0.5, 0.5)
+position = Vector2(82, 180)
+scale = Vector2(0.46, 0.46)
 texture = ExtResource("pine")
 offset = Vector2(0, -92)
 
 [node name="Pine3" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(772, 120)
-scale = Vector2(0.46, 0.46)
+position = Vector2(764, 140)
+scale = Vector2(0.44, 0.44)
 texture = ExtResource("pine")
 offset = Vector2(0, -92)
 
 [node name="Pine4" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(734, 84)
-scale = Vector2(0.42, 0.42)
+position = Vector2(718, 195)
+scale = Vector2(0.40, 0.40)
 texture = ExtResource("pine")
 offset = Vector2(0, -92)
 
 [node name="Pine5" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(24, 330)
-scale = Vector2(0.5, 0.5)
+position = Vector2(44, 340)
+scale = Vector2(0.46, 0.46)
 texture = ExtResource("pine")
 offset = Vector2(0, -92)
 
 [node name="Pine6" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(776, 350)
-scale = Vector2(0.46, 0.46)
+position = Vector2(756, 355)
+scale = Vector2(0.44, 0.44)
 texture = ExtResource("pine")
 offset = Vector2(0, -92)
 
 [node name="Pine7" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(30, 455)
-scale = Vector2(0.42, 0.42)
+position = Vector2(74, 468)
+scale = Vector2(0.40, 0.40)
 texture = ExtResource("pine")
 offset = Vector2(0, -92)
 
 [node name="Pine8" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(770, 460)
-scale = Vector2(0.5, 0.5)
+position = Vector2(726, 472)
+scale = Vector2(0.42, 0.42)
 texture = ExtResource("pine")
 offset = Vector2(0, -92)
 
 [node name="Pine9" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(26, 640)
-scale = Vector2(0.46, 0.46)
+position = Vector2(38, 645)
+scale = Vector2(0.44, 0.44)
 texture = ExtResource("pine")
 offset = Vector2(0, -92)
 
 [node name="Pine10" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(774, 660)
+position = Vector2(762, 655)
 scale = Vector2(0.42, 0.42)
 texture = ExtResource("pine")
 offset = Vector2(0, -92)
 
 [node name="Pine11" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(30, 770)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("pine")
-offset = Vector2(0, -92)
-
-[node name="Pine12" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(772, 800)
+position = Vector2(76, 785)
 scale = Vector2(0.46, 0.46)
 texture = ExtResource("pine")
 offset = Vector2(0, -92)
 
+[node name="Pine12" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(724, 795)
+scale = Vector2(0.44, 0.44)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
+
 [node name="Pine13" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(28, 960)
+position = Vector2(38, 950)
 scale = Vector2(0.42, 0.42)
 texture = ExtResource("pine")
 offset = Vector2(0, -92)
 
 [node name="Pine14" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(70, 1010)
-scale = Vector2(0.5, 0.5)
+position = Vector2(84, 995)
+scale = Vector2(0.45, 0.45)
 texture = ExtResource("pine")
 offset = Vector2(0, -92)
 
 [node name="Pine15" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(774, 970)
-scale = Vector2(0.46, 0.46)
+position = Vector2(762, 955)
+scale = Vector2(0.44, 0.44)
 texture = ExtResource("pine")
 offset = Vector2(0, -92)
 
 [node name="Pine16" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(732, 1014)
-scale = Vector2(0.42, 0.42)
+position = Vector2(716, 998)
+scale = Vector2(0.40, 0.40)
 texture = ExtResource("pine")
 offset = Vector2(0, -92)
 
 [node name="Rock1" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(62, 395)
-scale = Vector2(0.45, 0.45)
+position = Vector2(78, 395)
+scale = Vector2(0.42, 0.42)
 texture = ExtResource("rock")
 offset = Vector2(0, -34)
 
 [node name="Rock2" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(742, 270)
-scale = Vector2(0.45, 0.45)
+position = Vector2(732, 285)
+scale = Vector2(0.42, 0.42)
 texture = ExtResource("rock")
 offset = Vector2(0, -34)
 
 [node name="Rock3" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(400, 455)
-scale = Vector2(0.45, 0.45)
+position = Vector2(46, 565)
+scale = Vector2(0.42, 0.42)
 texture = ExtResource("rock")
 offset = Vector2(0, -34)
 
 [node name="Rock4" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(738, 720)
-scale = Vector2(0.45, 0.45)
+position = Vector2(746, 725)
+scale = Vector2(0.42, 0.42)
 texture = ExtResource("rock")
 offset = Vector2(0, -34)
 
 [node name="Rock5" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(58, 880)
-scale = Vector2(0.45, 0.45)
+position = Vector2(54, 870)
+scale = Vector2(0.42, 0.42)
 texture = ExtResource("rock")
 offset = Vector2(0, -34)
 
 [node name="Rock6" type="Sprite2D" parent="Battlefield/Decorations"]
-position = Vector2(400, 640)
-scale = Vector2(0.45, 0.45)
+position = Vector2(752, 565)
+scale = Vector2(0.42, 0.42)
 texture = ExtResource("rock")
 offset = Vector2(0, -34)
 
@@ -217,29 +204,29 @@ offset = Vector2(0, -34)
 y_sort_enabled = true
 
 [node name="Player_LeftTower" parent="Battlefield/PlayerTowers" instance=ExtResource("tower")]
-position = Vector2(200, 830)
+position = Vector2(235, 809)
 
 [node name="Player_RightTower" parent="Battlefield/PlayerTowers" instance=ExtResource("tower")]
-position = Vector2(600, 830)
+position = Vector2(565, 809)
 
 [node name="Player_KingTower" parent="Battlefield/PlayerTowers" instance=ExtResource("fortress")]
-position = Vector2(400, 915)
+position = Vector2(400, 914)
 
 [node name="EnemyTowers" type="Node2D" parent="Battlefield"]
 y_sort_enabled = true
 
 [node name="Enemy_LeftTower" parent="Battlefield/EnemyTowers" instance=ExtResource("tower")]
-position = Vector2(200, 250)
+position = Vector2(235, 239)
 art = ExtResource("enemy_watchtower")
 team = 2
 
 [node name="Enemy_RightTower" parent="Battlefield/EnemyTowers" instance=ExtResource("tower")]
-position = Vector2(600, 250)
+position = Vector2(565, 239)
 art = ExtResource("enemy_watchtower")
 team = 2
 
 [node name="Enemy_KingTower" parent="Battlefield/EnemyTowers" instance=ExtResource("fortress")]
-position = Vector2(400, 165)
+position = Vector2(400, 134)
 art = ExtResource("enemy_fortress")
 team = 2
 
@@ -274,9 +261,9 @@ offset_right = 786.0
 offset_bottom = 1086.0
 
 [node name="MatchTimer" parent="UI" instance=ExtResource("match_timer")]
-offset_left = 670.0
+offset_left = 682.0
 offset_top = 12.0
-offset_right = 786.0
-offset_bottom = 56.0
+offset_right = 790.0
+offset_bottom = 54.0
 
 [node name="EndMatchOverlay" parent="." instance=ExtResource("overlay")]

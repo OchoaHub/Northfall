@@ -3,12 +3,12 @@ extends StaticBody2D
 
 @export var art: Texture2D
 @export var projectile_art: Texture2D
-@export var muzzle_offset: Vector2 = Vector2(0.0, -50.0)
-@export var health_bar_top_above: float = -100.0
-@export var health_bar_top_below: float = 62.0
+@export var muzzle_offset: Vector2 = Vector2(0.0, -42.0)
+@export var health_bar_top_above: float = -82.0
+@export var health_bar_top_below: float = 48.0
 @export var team: int = Team.PLAYER
 @export var max_health: int = 350
-@export var body_radius: float = 50.0
+@export var body_radius: float = 44.0
 @export var damage: int = 10
 @export var attack_cooldown: float = 0.9
 
