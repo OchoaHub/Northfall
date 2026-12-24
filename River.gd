@@ -1,11 +1,44 @@
 class_name River
 extends Node2D
 
-@export var bank_top: float = 478.0
-@export var bank_bottom: float = 602.0
-@export var bridge_half_width: float = 30.0
+const BANK_EPSILON: float = 0.5
+const BRIDGE_MARGIN: float = 2.0
 
+@onready var arena_grid: ArenaGrid = get_tree().get_first_node_in_group("arena_grid")
+@onready var water_sprite: Sprite2D = $Water
+@onready var left_bridge: Sprite2D = $LeftBridge
+@onready var right_bridge: Sprite2D = $RightBridge
 @onready var bridges: Array[Node2D] = [$LeftBridge, $RightBridge]
+
+var bank_top: float = 493.5
+var bank_bottom: float = 554.5
+var bridge_half_width: float = 28.0
+
+func _ready() -> void:
+	_align_to_grid()
+
+func _align_to_grid() -> void:
+	var board: Rect2 = arena_grid.board_rect()
+	var river_top: float = ArenaGrid.BOARD_ORIGIN.y + ArenaGrid.RIVER_ROW_START * ArenaGrid.TILE_SIZE
+	var river_bottom: float = ArenaGrid.BOARD_ORIGIN.y + (ArenaGrid.RIVER_ROW_END + 1) * ArenaGrid.TILE_SIZE
+	var river_height: float = river_bottom - river_top
+	var river_center_y: float = (river_top + river_bottom) * 0.5
+	bank_top = river_top - BANK_EPSILON
+	bank_bottom = river_bottom + BANK_EPSILON
+	bridge_half_width = ArenaGrid.TILE_SIZE - BRIDGE_MARGIN
+
+	var water_size: Vector2 = water_sprite.texture.get_size()
+	water_sprite.position = Vector2(board.get_center().x, river_center_y)
+	water_sprite.scale = Vector2(board.size.x / water_size.x, (river_height * 1.18) / water_size.y)
+
+	var left_rect: Rect2 = arena_grid.footprint_world_rect(ArenaGrid.LEFT_BRIDGE_RECT)
+	var right_rect: Rect2 = arena_grid.footprint_world_rect(ArenaGrid.RIGHT_BRIDGE_RECT)
+	var bridge_size: Vector2 = left_bridge.texture.get_size()
+	var bridge_scale: Vector2 = Vector2((left_rect.size.x + 6.0) / bridge_size.x, (left_rect.size.y + 16.0) / bridge_size.y)
+	left_bridge.position = left_rect.get_center()
+	left_bridge.scale = bridge_scale
+	right_bridge.position = right_rect.get_center()
+	right_bridge.scale = bridge_scale
 
 func next_waypoint(from: Vector2, destination: Vector2) -> Vector2:
 	var from_bank: int = _bank_of(from.y)
