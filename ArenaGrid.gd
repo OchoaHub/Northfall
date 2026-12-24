@@ -41,6 +41,7 @@ const FRAME_INNER: Color = Color(0.34, 0.47, 0.60, 0.85)
 const CENTER_DIVIDER: Color = Color(0.42, 0.64, 0.82, 0.22)
 
 var _tower_footprints: Dictionary = {}
+var _structure_footprints: Dictionary = {}
 var _all_pedestals: Array[Rect2i] = [
 	PLAYER_LEFT_TOWER_RECT,
 	PLAYER_RIGHT_TOWER_RECT,
@@ -57,6 +58,13 @@ func register_tower(tower: Tower, footprint: Rect2i, lane: int) -> void:
 	tower.position = footprint_world_center(footprint)
 	tower.get_entity().died.connect(_on_tower_died.bind(tower, tower.team, lane), CONNECT_ONE_SHOT)
 	queue_redraw()
+
+func register_structure(structure: Node2D, footprint: Rect2i) -> void:
+	_structure_footprints[structure] = footprint
+	structure.position = footprint_world_center(footprint)
+	structure.get_entity().died.connect(_on_structure_died.bind(structure), CONNECT_ONE_SHOT)
+	queue_redraw()
+	layout_changed.emit()
 
 func board_rect() -> Rect2:
 	return Rect2(BOARD_ORIGIN, Vector2(COLUMNS * TILE_SIZE, ROWS * TILE_SIZE))
@@ -80,6 +88,13 @@ func footprint_world_rect(footprint: Rect2i) -> Rect2:
 func footprint_world_center(footprint: Rect2i) -> Vector2:
 	return footprint_world_rect(footprint).get_center()
 
+func structure_footprint_at(tile: Vector2i, size: Vector2i) -> Rect2i:
+	var origin: Vector2i = Vector2i(
+		clampi(tile.x - (size.x / 2), 0, COLUMNS - size.x),
+		clampi(tile.y - (size.y / 2), 0, ROWS - size.y)
+	)
+	return Rect2i(origin, size)
+
 func is_in_bounds(tile: Vector2i) -> bool:
 	return tile.x >= 0 and tile.x < COLUMNS and tile.y >= 0 and tile.y < ROWS
 
@@ -100,11 +115,19 @@ func is_tower_tile(tile: Vector2i) -> bool:
 				return true
 	return false
 
+func is_structure_tile(tile: Vector2i) -> bool:
+	for structure in _structure_footprints:
+		if is_instance_valid(structure) and structure.get_entity().is_alive():
+			var footprint: Rect2i = _structure_footprints[structure]
+			if footprint.has_point(tile):
+				return true
+	return false
+
 func is_walkable(tile: Vector2i) -> bool:
-	return is_in_bounds(tile) and not is_water_tile(tile) and not is_tower_tile(tile)
+	return is_in_bounds(tile) and not is_water_tile(tile) and not is_tower_tile(tile) and not is_structure_tile(tile)
 
 func is_valid_spawn_tile(tile: Vector2i, team: int = Team.PLAYER) -> bool:
-	if not is_in_bounds(tile) or is_river_tile(tile) or is_tower_tile(tile):
+	if not is_in_bounds(tile) or is_river_tile(tile) or is_tower_tile(tile) or is_structure_tile(tile):
 		return false
 	if team == Team.PLAYER:
 		if tile.y > RIVER_ROW_END:
@@ -124,6 +147,16 @@ func is_valid_spawn_tile(tile: Vector2i, team: int = Team.PLAYER) -> bool:
 		return false
 	return false
 
+func is_valid_structure_placement(tile: Vector2i, size: Vector2i, team: int = Team.PLAYER) -> bool:
+	if not is_in_bounds(tile):
+		return false
+	var footprint: Rect2i = structure_footprint_at(tile, size)
+	for row in range(footprint.position.y, footprint.end.y):
+		for col in range(footprint.position.x, footprint.end.x):
+			if not is_valid_spawn_tile(Vector2i(col, row), team):
+				return false
+	return true
+
 func is_pocket_unlocked(team: int, lane: int) -> bool:
 	if team == Team.PLAYER:
 		return bool(_player_pockets.get(lane, false))
@@ -136,6 +169,13 @@ func living_tower_footprints() -> Array[Rect2i]:
 	for tower in _tower_footprints:
 		if is_instance_valid(tower) and tower.get_entity().is_alive():
 			result.append(_tower_footprints[tower])
+	return result
+
+func living_structure_footprints() -> Array[Rect2i]:
+	var result: Array[Rect2i] = []
+	for structure in _structure_footprints:
+		if is_instance_valid(structure) and structure.get_entity().is_alive():
+			result.append(_structure_footprints[structure])
 	return result
 
 func lane_center_x(lane: int) -> float:
@@ -155,6 +195,27 @@ func nearest_valid_spawn_tile(desired: Vector2i, team: int, max_radius: int = 6)
 					continue
 				var candidate: Vector2i = clamped + Vector2i(dx, dy)
 				if is_valid_spawn_tile(candidate, team):
+					var dist: float = Vector2(candidate - clamped).length_squared()
+					if dist < best_dist:
+						best_dist = dist
+						best = candidate
+		if best.x >= 0:
+			return best
+	return Vector2i(-1, -1)
+
+func nearest_valid_structure_tile(desired: Vector2i, size: Vector2i, team: int, max_radius: int = 6) -> Vector2i:
+	var clamped: Vector2i = Vector2i(clampi(desired.x, 0, COLUMNS - 1), clampi(desired.y, 0, ROWS - 1))
+	if is_valid_structure_placement(clamped, size, team):
+		return clamped
+	for radius in range(1, max_radius + 1):
+		var best: Vector2i = Vector2i(-1, -1)
+		var best_dist: float = INF
+		for dy in range(-radius, radius + 1):
+			for dx in range(-radius, radius + 1):
+				if abs(dx) != radius and abs(dy) != radius:
+					continue
+				var candidate: Vector2i = clamped + Vector2i(dx, dy)
+				if is_valid_structure_placement(candidate, size, team):
 					var dist: float = Vector2(candidate - clamped).length_squared()
 					if dist < best_dist:
 						best_dist = dist
@@ -229,6 +290,11 @@ func _on_tower_died(tower: Tower, team: int, lane: int) -> void:
 			_player_pockets[lane] = true
 		elif team == Team.PLAYER:
 			_enemy_pockets[lane] = true
+	queue_redraw()
+	layout_changed.emit()
+
+func _on_structure_died(structure: Node2D) -> void:
+	_structure_footprints.erase(structure)
 	queue_redraw()
 	layout_changed.emit()
 
