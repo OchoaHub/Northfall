@@ -2,29 +2,11 @@
 
 [ext_resource type="Script" uid="uid://ccoudi7rseyb" path="res://Main.gd" id="1_glv2v"]
 [ext_resource type="PackedScene" uid="uid://b16sqk501i2gj" path="res://Arena.tscn" id="2_r0du0"]
-[ext_resource type="Script" uid="uid://cffqsipfb7ajm" path="res://Arena.gd" id="2_uu6xs"]
 [ext_resource type="PackedScene" uid="uid://85dlcfcy0c0u" path="res://GameManager.tscn" id="3_r0du0"]
 
 [node name="Main" type="Node2D" unique_id=1060009387]
 script = ExtResource("1_glv2v")
 
 [node name="Arena" parent="." unique_id=382922655 groups=["arena"] instance=ExtResource("2_r0du0")]
-script = ExtResource("2_uu6xs")
 
 [node name="GameManager" parent="." unique_id=1631767688 instance=ExtResource("3_r0du0")]
-
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=895832531]
-
-[node name="SpawnButton" type="Button" parent="CanvasLayer" unique_id=710769929]
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -51.0
-offset_top = -440.0
-offset_right = 46.0
-offset_bottom = -409.0
-grow_horizontal = 2
-grow_vertical = 0
-text = "Spawn Unit"

@@ -1,46 +1,53 @@
 [gd_scene format=3 uid="uid://duva14uiq0otr"]
 
-[ext_resource type="Texture2D" uid="uid://si0vkjwu12oi" path="res://icon.svg" id="1_arn3v"]
-[ext_resource type="Script" uid="uid://b6s6e26a55ysy" path="res://Tower.gd" id="1_bn6qc"]
+[ext_resource type="Script" uid="uid://b6s6e26a55ysy" path="res://Tower.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://yd50pqpenhpu" path="res://assets/sprites/projectiles/tower_bolt.svg" id="bolt"]
+[ext_resource type="Script" uid="uid://lb3itqcsye4j" path="res://HitFeedback.gd" id="2"]
+[ext_resource type="PackedScene" uid="uid://uxjv1vhu6xgh" path="res://HealthBar.tscn" id="3"]
+[ext_resource type="Shader" uid="uid://dj5tkpk5ygvbx" path="res://assets/shaders/hit_flash.gdshader" id="shader"]
+[ext_resource type="Texture2D" uid="uid://cbqhjyov1imjq" path="res://assets/sprites/towers/player_watchtower.svg" id="art"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_bn6qc"]
-size = Vector2(128, 128)
+[sub_resource type="CircleShape2D" id="body"]
+radius = 50.0
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_bn6qc"]
-radius = 200.0
+[sub_resource type="CircleShape2D" id="range"]
+radius = 230.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bn6qc"]
-bg_color = Color(0.16862746, 0.16862746, 0.16862746, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[sub_resource type="ShaderMaterial" id="flash"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+shader_parameter/flash_amount = 0.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_usulm"]
-bg_color = Color(0.15294118, 0.68235296, 0.3764706, 1)
+[node name="Tower" type="StaticBody2D" groups=["towers"]]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+art = ExtResource("art")
+projectile_art = ExtResource("bolt")
 
-[node name="Tower" type="StaticBody2D" unique_id=658239897]
-script = ExtResource("1_bn6qc")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("body")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=185713371]
-texture = ExtResource("1_arn3v")
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=775090675]
-shape = SubResource("RectangleShape2D_bn6qc")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("range")
 
-[node name="Area2D" type="Area2D" parent="." unique_id=708357856]
+[node name="Visual" type="Node2D" parent="." groups=["hit_feedback"]]
+material = SubResource("flash")
+script = ExtResource("2")
+punch_scale = 1.06
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1658528026]
-shape = SubResource("CircleShape2D_bn6qc")
+[node name="Sprite2D" type="Sprite2D" parent="Visual"]
+use_parent_material = true
+position = Vector2(0, -8)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("art")
 
-[node name="UI" type="Node2D" parent="." unique_id=1033946883]
-position = Vector2(-25, -95)
-
-[node name="HealthBar" type="ProgressBar" parent="UI" unique_id=831825171]
-custom_minimum_size = Vector2(50, 8)
-offset_right = 4.0
-offset_bottom = 27.0
-theme_override_styles/background = SubResource("StyleBoxFlat_bn6qc")
-theme_override_styles/fill = SubResource("StyleBoxFlat_usulm")
-value = 100.0
-show_percentage = false
+[node name="HealthBar" parent="." instance=ExtResource("3")]
+offset_left = -48.0
+offset_top = -100.0
+offset_right = 48.0
+offset_bottom = -78.0
+show_numbers = true

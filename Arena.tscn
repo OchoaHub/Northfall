@@ -1,85 +1,282 @@
 [gd_scene format=3 uid="uid://b16sqk501i2gj"]
 
-[ext_resource type="PackedScene" uid="uid://duva14uiq0otr" path="res://Tower.tscn" id="1_bcb0y"]
-[ext_resource type="Script" uid="uid://bmu0jr3lpf8kx" path="res://Card.gd" id="1_vbyki"]
-[ext_resource type="PackedScene" uid="uid://cowynu743c2x" path="res://Unit.tscn" id="2_uj4qe"]
-[ext_resource type="Texture2D" uid="uid://si0vkjwu12oi" path="res://icon.svg" id="3_uj4qe"]
+[ext_resource type="Script" uid="uid://cffqsipfb7ajm" path="res://Arena.gd" id="1"]
+[ext_resource type="Script" uid="uid://b1vw25fvx2lfw" path="res://River.gd" id="river_script"]
+[ext_resource type="Script" uid="uid://b5chun3tve5u7" path="res://SpawnZone.gd" id="zone"]
+[ext_resource type="Script" uid="uid://bgysxfrqbgiwm" path="res://Elixir.gd" id="elixir"]
+[ext_resource type="Script" uid="uid://b777y7uxvw2io" path="res://EnemyCommander.gd" id="commander"]
+[ext_resource type="PackedScene" uid="uid://duva14uiq0otr" path="res://Tower.tscn" id="tower"]
+[ext_resource type="PackedScene" uid="uid://cqgpvwxljic5" path="res://Fortress.tscn" id="fortress"]
+[ext_resource type="PackedScene" uid="uid://bsxil0fvaa53w" path="res://Hand.tscn" id="hand"]
+[ext_resource type="PackedScene" uid="uid://bglt5b57fdvfn" path="res://ElixirBar.tscn" id="elixir_bar"]
+[ext_resource type="PackedScene" uid="uid://cm7ph25tchnwy" path="res://EndMatchOverlay.tscn" id="overlay"]
+[ext_resource type="PackedScene" uid="uid://kvefrjltt2qu" path="res://MatchTimer.tscn" id="match_timer"]
+[ext_resource type="Texture2D" uid="uid://dwm1b1afxi43h" path="res://assets/sprites/terrain/ground.svg" id="ground"]
+[ext_resource type="Texture2D" uid="uid://u3gnlrkl8sa5" path="res://assets/sprites/terrain/river.svg" id="river"]
+[ext_resource type="Texture2D" uid="uid://cbbe21yi6ys41" path="res://assets/sprites/terrain/bridge.svg" id="bridge"]
+[ext_resource type="Texture2D" uid="uid://dxakxvp666ywn" path="res://assets/sprites/terrain/pine.svg" id="pine"]
+[ext_resource type="Texture2D" uid="uid://hnv86oqqxqqy" path="res://assets/sprites/terrain/rock.svg" id="rock"]
+[ext_resource type="Texture2D" uid="uid://bxyq0rjiff2if" path="res://assets/sprites/towers/enemy_watchtower.svg" id="enemy_watchtower"]
+[ext_resource type="Texture2D" uid="uid://c3jpcy2gmp5y1" path="res://assets/sprites/towers/enemy_fortress.svg" id="enemy_fortress"]
+[ext_resource type="Script" uid="uid://bpgb4vmjccmu2" path="res://CardData.gd" id="data"]
+[ext_resource type="Resource" uid="uid://cqx4kqpjsgyjj" path="res://data/cards/knight.tres" id="knight"]
+[ext_resource type="Resource" uid="uid://2lal4ktuq6k8" path="res://data/cards/scout.tres" id="scout"]
+[ext_resource type="Resource" uid="uid://be635b1pjb0sw" path="res://data/cards/tank.tres" id="tank"]
+[ext_resource type="Resource" uid="uid://c7lqqvdqjksyg" path="res://data/cards/archer.tres" id="archer"]
+[ext_resource type="Resource" uid="uid://cchwxwjngjrwu" path="res://data/cards/berserker.tres" id="berserker"]
+[ext_resource type="Resource" uid="uid://bv2arx6wjx8ij" path="res://data/cards/shieldmaiden.tres" id="shieldmaiden"]
+[ext_resource type="Resource" uid="uid://da0ltspg0m72x" path="res://data/cards/shield_thrall.tres" id="shield_thrall"]
 
-[node name="Arena" type="Node2D" unique_id=382922655]
+[node name="Arena" type="Node2D" groups=["arena"]]
+script = ExtResource("1")
 
-[node name="Battlefield" type="Node2D" parent="." unique_id=117734642]
+[node name="Ground" type="Node2D" parent="."]
+z_index = -20
 
-[node name="UI" type="CanvasLayer" parent="." unique_id=374597719]
+[node name="Snowfield" type="Sprite2D" parent="Ground"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("ground")
+centered = false
 
-[node name="Card1" type="Control" parent="UI" unique_id=1389506592]
-layout_mode = 3
-anchors_preset = 0
-offset_left = 200.0
-offset_top = 700.0
-offset_right = 240.0
-offset_bottom = 740.0
-script = ExtResource("1_vbyki")
-unit_scene = ExtResource("2_uj4qe")
+[node name="SpawnLine" type="ColorRect" parent="Ground"]
+offset_top = 607.0
+offset_right = 800.0
+offset_bottom = 611.0
+mouse_filter = 2
+color = Color(0.18, 0.5, 0.85, 0.7)
 
-[node name="TextureRect" type="TextureRect" parent="UI/Card1" unique_id=1901925135]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-texture = ExtResource("3_uj4qe")
+[node name="SpawnZoneLabel" type="Label" parent="Ground"]
+offset_left = 280.0
+offset_top = 656.0
+offset_right = 520.0
+offset_bottom = 682.0
+theme_override_colors/font_color = Color(0.13, 0.37, 0.62, 0.9)
+theme_override_font_sizes/font_size = 18
+text = "YOUR SPAWN ZONE"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Card2" type="Control" parent="UI" unique_id=164644509]
-layout_mode = 3
-anchors_preset = 0
-offset_left = 400.0
-offset_top = 700.0
-offset_right = 440.0
-offset_bottom = 740.0
-script = ExtResource("1_vbyki")
-unit_scene = ExtResource("2_uj4qe")
+[node name="River" type="Node2D" parent="." groups=["river"]]
+z_index = -10
+script = ExtResource("river_script")
 
-[node name="TextureRect" type="TextureRect" parent="UI/Card2" unique_id=1892234164]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-texture = ExtResource("3_uj4qe")
+[node name="Water" type="Sprite2D" parent="River"]
+position = Vector2(400, 540)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("river")
 
-[node name="Card3" type="Control" parent="UI" unique_id=1056141050]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
-script = ExtResource("1_vbyki")
+[node name="LeftBridge" type="Sprite2D" parent="River"]
+position = Vector2(200, 540)
+scale = Vector2(0.46, 0.5)
+texture = ExtResource("bridge")
 
-[node name="Card4" type="Control" parent="UI" unique_id=1932412853]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
-script = ExtResource("1_vbyki")
+[node name="RightBridge" type="Sprite2D" parent="River"]
+position = Vector2(600, 540)
+scale = Vector2(0.46, 0.5)
+texture = ExtResource("bridge")
 
-[node name="PlayerTowers" type="Node2D" parent="." unique_id=2098726067]
+[node name="Battlefield" type="Node2D" parent="."]
+y_sort_enabled = true
 
-[node name="Player_LeftTower" parent="PlayerTowers" unique_id=658239897 instance=ExtResource("1_bcb0y")]
-position = Vector2(200, 1000)
+[node name="Decorations" type="Node2D" parent="Battlefield"]
+y_sort_enabled = true
 
-[node name="Player_RightTower" parent="PlayerTowers" unique_id=618152090 instance=ExtResource("1_bcb0y")]
-position = Vector2(600, 1000)
+[node name="Pine1" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(28, 130)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
 
-[node name="Player_KingTower" parent="PlayerTowers" unique_id=1101932811 instance=ExtResource("1_bcb0y")]
-position = Vector2(400, 1050)
-is_king = true
+[node name="Pine2" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(66, 88)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
 
-[node name="EnemyTowers" type="Node2D" parent="." unique_id=608944441]
+[node name="Pine3" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(772, 120)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
 
-[node name="Enemy_LeftTower" parent="EnemyTowers" unique_id=662742409 instance=ExtResource("1_bcb0y")]
-position = Vector2(200, 200)
+[node name="Pine4" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(734, 84)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
+
+[node name="Pine5" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(24, 330)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
+
+[node name="Pine6" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(776, 350)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
+
+[node name="Pine7" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(30, 455)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
+
+[node name="Pine8" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(770, 460)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
+
+[node name="Pine9" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(26, 640)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
+
+[node name="Pine10" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(774, 660)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
+
+[node name="Pine11" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(30, 770)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
+
+[node name="Pine12" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(772, 800)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
+
+[node name="Pine13" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(28, 960)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
+
+[node name="Pine14" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(70, 1010)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
+
+[node name="Pine15" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(774, 970)
+scale = Vector2(0.46, 0.46)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
+
+[node name="Pine16" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(732, 1014)
+scale = Vector2(0.42, 0.42)
+texture = ExtResource("pine")
+offset = Vector2(0, -92)
+
+[node name="Rock1" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(62, 395)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("rock")
+offset = Vector2(0, -34)
+
+[node name="Rock2" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(742, 270)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("rock")
+offset = Vector2(0, -34)
+
+[node name="Rock3" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(400, 455)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("rock")
+offset = Vector2(0, -34)
+
+[node name="Rock4" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(738, 720)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("rock")
+offset = Vector2(0, -34)
+
+[node name="Rock5" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(58, 880)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("rock")
+offset = Vector2(0, -34)
+
+[node name="Rock6" type="Sprite2D" parent="Battlefield/Decorations"]
+position = Vector2(400, 640)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("rock")
+offset = Vector2(0, -34)
+
+[node name="PlayerTowers" type="Node2D" parent="Battlefield"]
+y_sort_enabled = true
+
+[node name="Player_LeftTower" parent="Battlefield/PlayerTowers" instance=ExtResource("tower")]
+position = Vector2(200, 830)
+
+[node name="Player_RightTower" parent="Battlefield/PlayerTowers" instance=ExtResource("tower")]
+position = Vector2(600, 830)
+
+[node name="Player_KingTower" parent="Battlefield/PlayerTowers" instance=ExtResource("fortress")]
+position = Vector2(400, 915)
+
+[node name="EnemyTowers" type="Node2D" parent="Battlefield"]
+y_sort_enabled = true
+
+[node name="Enemy_LeftTower" parent="Battlefield/EnemyTowers" instance=ExtResource("tower")]
+position = Vector2(200, 250)
+art = ExtResource("enemy_watchtower")
 team = 2
 
-[node name="Enemy_RightTower" parent="EnemyTowers" unique_id=1725262144 instance=ExtResource("1_bcb0y")]
-position = Vector2(600, 200)
+[node name="Enemy_RightTower" parent="Battlefield/EnemyTowers" instance=ExtResource("tower")]
+position = Vector2(600, 250)
+art = ExtResource("enemy_watchtower")
 team = 2
 
-[node name="Enemy_KingTower" parent="EnemyTowers" unique_id=1177723387 instance=ExtResource("1_bcb0y")]
-position = Vector2(400, 150)
+[node name="Enemy_KingTower" parent="Battlefield/EnemyTowers" instance=ExtResource("fortress")]
+position = Vector2(400, 165)
+art = ExtResource("enemy_fortress")
 team = 2
-is_king = true
+
+[node name="Projectiles" type="Node2D" parent="." groups=["projectile_layer"]]
+z_index = 15
+
+[node name="SpawnZone" type="Node2D" parent="."]
+z_index = 30
+script = ExtResource("zone")
+
+[node name="Elixir" type="Node" parent="."]
+script = ExtResource("elixir")
+
+[node name="EnemyCommander" type="Node" parent="."]
+script = ExtResource("commander")
+cards = Array[ExtResource("data")]([ExtResource("knight"), ExtResource("scout"), ExtResource("tank"), ExtResource("archer"), ExtResource("berserker"), ExtResource("shieldmaiden"), ExtResource("shield_thrall")])
+
+[node name="Elixir" type="Node" parent="EnemyCommander"]
+script = ExtResource("elixir")
+regen_per_second = 0.73
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Hand" parent="UI" instance=ExtResource("hand")]
+offset_top = 1040.0
+offset_bottom = 1200.0
+
+[node name="ElixirBar" parent="UI" instance=ExtResource("elixir_bar")]
+offset_left = 14.0
+offset_top = 1042.0
+offset_right = 786.0
+offset_bottom = 1086.0
+
+[node name="MatchTimer" parent="UI" instance=ExtResource("match_timer")]
+offset_left = 670.0
+offset_top = 12.0
+offset_right = 786.0
+offset_bottom = 56.0
+
+[node name="EndMatchOverlay" parent="." instance=ExtResource("overlay")]

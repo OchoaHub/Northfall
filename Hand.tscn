@@ -1,0 +1,139 @@
+[gd_scene format=3 uid="uid://bsxil0fvaa53w"]
+
+[ext_resource type="Script" uid="uid://dsfwiblf8c03y" path="res://Hand.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://bcdkg02pq77xv" path="res://Card.tscn" id="card"]
+[ext_resource type="PackedScene" uid="uid://dvmgyf5g6xcah" path="res://CardTooltip.tscn" id="tooltip"]
+[ext_resource type="Texture2D" uid="uid://ctajwiqupa40v" path="res://assets/sprites/units/scout.svg" id="icon"]
+[ext_resource type="Texture2D" uid="uid://vuytn7nrhm0u" path="res://assets/sprites/ui/cost_badge.svg" id="badge"]
+[ext_resource type="Script" uid="uid://bpgb4vmjccmu2" path="res://CardData.gd" id="data"]
+[ext_resource type="Resource" uid="uid://cqx4kqpjsgyjj" path="res://data/cards/knight.tres" id="knight"]
+[ext_resource type="Resource" uid="uid://2lal4ktuq6k8" path="res://data/cards/scout.tres" id="scout"]
+[ext_resource type="Resource" uid="uid://be635b1pjb0sw" path="res://data/cards/tank.tres" id="tank"]
+[ext_resource type="Resource" uid="uid://c7lqqvdqjksyg" path="res://data/cards/archer.tres" id="archer"]
+[ext_resource type="Resource" uid="uid://cchwxwjngjrwu" path="res://data/cards/berserker.tres" id="berserker"]
+[ext_resource type="Resource" uid="uid://bv2arx6wjx8ij" path="res://data/cards/shieldmaiden.tres" id="shieldmaiden"]
+[ext_resource type="Resource" uid="uid://da0ltspg0m72x" path="res://data/cards/shield_thrall.tres" id="shield_thrall"]
+
+[sub_resource type="StyleBoxFlat" id="bg"]
+bg_color = Color(0.1, 0.15, 0.21, 1)
+border_width_left = 0
+border_width_top = 4
+border_width_right = 0
+border_width_bottom = 0
+border_color = Color(0.79, 0.6, 0.24, 1)
+
+[sub_resource type="StyleBoxFlat" id="next"]
+bg_color = Color(0.14, 0.2, 0.28, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.38, 0.46, 0.55, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="Hand" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 800.0
+offset_bottom = 160.0
+mouse_filter = 2
+script = ExtResource("1")
+deck_cards = Array[ExtResource("data")]([ExtResource("knight"), ExtResource("scout"), ExtResource("tank"), ExtResource("archer"), ExtResource("berserker"), ExtResource("shieldmaiden"), ExtResource("shield_thrall")])
+
+[node name="Background" type="Panel" parent="."]
+layout_mode = 0
+offset_right = 800.0
+offset_bottom = 160.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("bg")
+
+[node name="NextSlot" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 56.0
+offset_right = 108.0
+offset_bottom = 156.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("next")
+
+[node name="NextLabel" type="Label" parent="NextSlot"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 58.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(0.91, 0.79, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.09, 0.13, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 15
+text = "NEXT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="NextSlot"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 35.0
+offset_right = 78.0
+offset_bottom = 97.0
+mouse_filter = 2
+texture = ExtResource("icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CostBadge" type="TextureRect" parent="NextSlot"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 4.0
+offset_right = 90.0
+offset_bottom = 34.0
+mouse_filter = 2
+texture = ExtResource("badge")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CostLabel" type="Label" parent="NextSlot/CostBadge"]
+layout_mode = 0
+offset_right = 30.0
+offset_bottom = 28.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.09, 0.13, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 17
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Card1" parent="." instance=ExtResource("card")]
+layout_mode = 0
+offset_left = 122.0
+offset_top = 44.0
+offset_right = 278.0
+offset_bottom = 156.0
+
+[node name="Card2" parent="." instance=ExtResource("card")]
+layout_mode = 0
+offset_left = 289.0
+offset_top = 44.0
+offset_right = 445.0
+offset_bottom = 156.0
+
+[node name="Card3" parent="." instance=ExtResource("card")]
+layout_mode = 0
+offset_left = 456.0
+offset_top = 44.0
+offset_right = 612.0
+offset_bottom = 156.0
+
+[node name="Card4" parent="." instance=ExtResource("card")]
+layout_mode = 0
+offset_left = 623.0
+offset_top = 44.0
+offset_right = 779.0
+offset_bottom = 156.0
+
+[node name="CardTooltip" parent="." instance=ExtResource("tooltip")]
+layout_mode = 0

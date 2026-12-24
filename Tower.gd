@@ -1,56 +1,86 @@
+class_name Tower
 extends StaticBody2D
 
-@onready var entity := Entity.new()
-@onready var health_bar: ProgressBar = $UI/HealthBar
+@export var art: Texture2D
+@export var projectile_art: Texture2D
+@export var muzzle_offset: Vector2 = Vector2(0.0, -50.0)
+@export var health_bar_top_above: float = -100.0
+@export var health_bar_top_below: float = 62.0
+@export var team: int = Team.PLAYER
+@export var max_health: int = 350
+@export var body_radius: float = 50.0
+@export var damage: int = 10
+@export var attack_cooldown: float = 0.9
 
-@export var damage := 5
-@export var attack_cooldown := 1.0
-@export var entity_name := "Tower"
+@onready var entity: Entity = Entity.new()
+@onready var visual: HitFeedback = $Visual
+@onready var sprite: Sprite2D = $Visual/Sprite2D
+@onready var health_bar: HealthBar = $HealthBar
+@onready var detection_area: Area2D = $Area2D
+@onready var projectile_layer: Node = get_tree().get_first_node_in_group("projectile_layer")
+@onready var game_manager: Node = get_tree().get_first_node_in_group("game_manager")
 
-@export var team: int = 1
-@export var is_king: bool = false
+var target: Node2D = null
+var enemies_in_range: Array[Node2D] = []
+var attack_timer: float = 0.0
 
-var target = null
-var attack_timer := 0.0
-
-func _ready():
-	$Area2D.body_entered.connect(_on_body_entered)
-	$Area2D.body_exited.connect(_on_body_exited)
-	entity.max_health = 100
-	entity.setup(self)
-	entity.died.connect(_on_died)
-	entity.team = team
+func _ready() -> void:
+	add_child(entity)
+	entity.setup(self, max_health, team)
 	entity.health_changed.connect(_on_health_changed)
-	health_bar.max_value = entity.max_health
+	detection_area.body_entered.connect(_on_body_entered)
+	detection_area.body_exited.connect(_on_body_exited)
+	sprite.texture = art
+	health_bar.position.y = health_bar_top_below if team == Team.PLAYER else health_bar_top_above
+	health_bar.set_team(team)
+	health_bar.show_health(entity.health, entity.max_health)
+	game_manager.register_combatant(self)
 
-func _physics_process(delta):
-	if target and is_instance_valid(target):
-		attack_timer -= delta
-		
-		if attack_timer <= 0:
-			target.take_damage(damage)
-			attack_timer = attack_cooldown
-	else:
-		target = null
+func _exit_tree() -> void:
+	game_manager.unregister_combatant(self)
 
-func _on_body_entered(body):
-	if body.has_method("take_damage") and body.has_method("get_entity"):
-		if body.get_entity().get_team() != entity.get_team():
-			target = body
+func _physics_process(delta: float) -> void:
+	attack_timer = maxf(attack_timer - delta, 0.0)
+	if not enemies_in_range.has(target):
+		target = _find_nearest_enemy_in_range()
+	if target != null and attack_timer <= 0.0:
+		attack_timer = attack_cooldown
+		Projectile.launch(projectile_layer, projectile_art, global_position + muzzle_offset, target, damage)
 
-func _on_body_exited(body):
-	if body == target:
-		target = null
-
-func take_damage(amount):
+func take_damage(amount: int) -> void:
 	entity.take_damage(amount)
-	
-func _on_died():
-	queue_free()
 
 func get_entity() -> Entity:
 	return entity
 
-func _on_health_changed(current, max_health):
-	health_bar.value = current
-	health_bar.visible = current < max_health
+func get_body_radius() -> float:
+	return body_radius
+
+func _find_nearest_enemy_in_range() -> Node2D:
+	var nearest: Node2D = null
+	var nearest_distance_sq: float = INF
+	for enemy in enemies_in_range:
+		var distance_sq: float = global_position.distance_squared_to(enemy.global_position)
+		if distance_sq < nearest_distance_sq:
+			nearest_distance_sq = distance_sq
+			nearest = enemy
+	return nearest
+
+func _on_body_entered(body: Node2D) -> void:
+	if body is Unit and entity.is_enemy_of(body.team):
+		enemies_in_range.append(body)
+		body.get_entity().died.connect(_forget.bind(body), CONNECT_ONE_SHOT)
+
+func _on_body_exited(body: Node2D) -> void:
+	if body is Unit and enemies_in_range.has(body):
+		body.get_entity().died.disconnect(_forget.bind(body))
+		_forget(body)
+
+func _forget(body: Node2D) -> void:
+	enemies_in_range.erase(body)
+	if target == body:
+		target = null
+
+func _on_health_changed(current: int, maximum: int) -> void:
+	health_bar.show_health(current, maximum)
+	visual.play()

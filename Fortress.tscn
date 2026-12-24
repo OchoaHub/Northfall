@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://cqgpvwxljic5"]
+
+[ext_resource type="PackedScene" uid="uid://duva14uiq0otr" path="res://Tower.tscn" id="1"]
+[ext_resource type="Texture2D" uid="uid://bcml3w3y7a1p0" path="res://assets/sprites/towers/player_fortress.svg" id="art"]
+
+[sub_resource type="CircleShape2D" id="body"]
+radius = 64.0
+
+[sub_resource type="CircleShape2D" id="range"]
+radius = 250.0
+
+[node name="Fortress" instance=ExtResource("1")]
+art = ExtResource("art")
+max_health = 500
+muzzle_offset = Vector2(0, -60)
+health_bar_top_above = -114.0
+health_bar_top_below = 70.0
+body_radius = 64.0
+
+[node name="CollisionShape2D" parent="." index="0"]
+shape = SubResource("body")
+
+[node name="CollisionShape2D" parent="Area2D" index="0"]
+shape = SubResource("range")
+
+[node name="Sprite2D" parent="Visual" index="0"]
+position = Vector2(0, -10)
+texture = ExtResource("art")
+
+[node name="HealthBar" parent="." index="3"]
+offset_left = -64.0
+offset_top = -114.0
+offset_right = 64.0
+offset_bottom = -90.0
