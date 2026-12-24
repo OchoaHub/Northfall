@@ -1,0 +1,68 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/units/ulfhednar/walk_0.png" id="w0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/ulfhednar/walk_1.png" id="w1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/ulfhednar/walk_2.png" id="w2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/ulfhednar/walk_3.png" id="w3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/ulfhednar/attack_0.png" id="a0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/ulfhednar/attack_1.png" id="a1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/ulfhednar/attack_2.png" id="a2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/ulfhednar/attack_3.png" id="a3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/ulfhednar/death_0.png" id="d0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/ulfhednar/death_1.png" id="d1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/ulfhednar/death_2.png" id="d2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/ulfhednar/death_3.png" id="d3"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("a0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("a1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("a2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("a3")
+}],
+"loop": false,
+"name": &"attack",
+"speed": 11.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("d0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("d1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("d2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("d3")
+}],
+"loop": false,
+"name": &"death",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("w0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("w1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("w2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("w3")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 10.0
+}]

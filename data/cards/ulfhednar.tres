@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" uid="uid://bpgb4vmjccmu2" path="res://CardData.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/ulfhednar/portrait.png" id="2_icon"]
+[ext_resource type="SpriteFrames" path="res://data/cards/ulfhednar_frames.tres" id="3_frames"]
+
+[resource]
+script = ExtResource("1_data")
+card_name = "Ulfhednar"
+role = "Asesino cuerpo a cuerpo"
+target_type = "Tierra"
+description = "Berserker veloz con golpes feroces de doble hacha, pero de vida frágil."
+kind = 0
+icon = ExtResource("2_icon")
+elixir_cost = 4
+max_health = 95
+damage = 38
+speed = 215.0
+attack_range = 34.0
+attack_cooldown = 0.7
+is_flying = false
+targets_air = false
+sprite_frames = ExtResource("3_frames")
+animated_scale = 0.62
+visual_scale = 0.92

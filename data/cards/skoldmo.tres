@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" uid="uid://bpgb4vmjccmu2" path="res://CardData.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://assets/sprites/units/skoldmo/portrait.png" id="2_icon"]
+[ext_resource type="SpriteFrames" path="res://data/cards/skoldmo_frames.tres" id="3_frames"]
+
+[resource]
+script = ExtResource("1_data")
+card_name = "Sköldmö"
+role = "Primera línea"
+target_type = "Tierra"
+description = "Doncella escudera resistente que sostiene la línea con lanza y escudo."
+kind = 0
+icon = ExtResource("2_icon")
+elixir_cost = 3
+max_health = 175
+damage = 16
+speed = 125.0
+attack_range = 36.0
+attack_cooldown = 1.0
+is_flying = false
+targets_air = false
+sprite_frames = ExtResource("3_frames")
+animated_scale = 0.62
+visual_scale = 0.92
