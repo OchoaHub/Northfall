@@ -2,10 +2,14 @@ class_name Tower
 extends StaticBody2D
 
 @export var art: Texture2D
+@export var projectile_art: Texture2D
+@export var muzzle_offset: Vector2 = Vector2(0.0, -50.0)
+@export var health_bar_top_above: float = -100.0
+@export var health_bar_top_below: float = 62.0
 @export var team: int = Team.PLAYER
-@export var max_health: int = 180
+@export var max_health: int = 350
 @export var body_radius: float = 50.0
-@export var damage: int = 12
+@export var damage: int = 10
 @export var attack_cooldown: float = 0.9
 
 @onready var entity: Entity = Entity.new()
@@ -13,6 +17,7 @@ extends StaticBody2D
 @onready var sprite: Sprite2D = $Visual/Sprite2D
 @onready var health_bar: HealthBar = $HealthBar
 @onready var detection_area: Area2D = $Area2D
+@onready var projectile_layer: Node = get_tree().get_first_node_in_group("projectile_layer")
 @onready var game_manager: Node = get_tree().get_first_node_in_group("game_manager")
 
 var target: Node2D = null
@@ -26,6 +31,7 @@ func _ready() -> void:
 	detection_area.body_entered.connect(_on_body_entered)
 	detection_area.body_exited.connect(_on_body_exited)
 	sprite.texture = art
+	health_bar.position.y = health_bar_top_below if team == Team.PLAYER else health_bar_top_above
 	health_bar.set_team(team)
 	health_bar.show_health(entity.health, entity.max_health)
 	game_manager.register_combatant(self)
@@ -39,7 +45,7 @@ func _physics_process(delta: float) -> void:
 		target = _find_nearest_enemy_in_range()
 	if target != null and attack_timer <= 0.0:
 		attack_timer = attack_cooldown
-		target.take_damage(damage)
+		Projectile.launch(projectile_layer, projectile_art, global_position + muzzle_offset, target, damage)
 
 func take_damage(amount: int) -> void:
 	entity.take_damage(amount)

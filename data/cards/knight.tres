@@ -6,6 +6,9 @@
 [resource]
 script = ExtResource("1_data")
 card_name = "Knight"
+role = "Guerrero"
+target_type = "Tierra"
+description = "Combatiente equilibrado para atacar o defender."
 icon = ExtResource("2_icon")
 elixir_cost = 3
 max_health = 120

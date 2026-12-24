@@ -6,6 +6,9 @@
 [resource]
 script = ExtResource("1_data")
 card_name = "Scout"
+role = "Asalto rápido"
+target_type = "Tierra"
+description = "Llega antes que nadie y pega deprisa, pero cae pronto."
 icon = ExtResource("2_icon")
 elixir_cost = 2
 max_health = 70

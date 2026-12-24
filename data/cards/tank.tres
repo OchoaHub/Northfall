@@ -6,6 +6,9 @@
 [resource]
 script = ExtResource("1_data")
 card_name = "Tank"
+role = "Tanque"
+target_type = "Tierra"
+description = "Absorbe el daño por delante mientras otros atacan."
 icon = ExtResource("2_icon")
 elixir_cost = 5
 max_health = 250

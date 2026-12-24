@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://duva14uiq0otr"]
 
 [ext_resource type="Script" uid="uid://b6s6e26a55ysy" path="res://Tower.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://yd50pqpenhpu" path="res://assets/sprites/projectiles/tower_bolt.svg" id="bolt"]
 [ext_resource type="Script" uid="uid://lb3itqcsye4j" path="res://HitFeedback.gd" id="2"]
 [ext_resource type="PackedScene" uid="uid://uxjv1vhu6xgh" path="res://HealthBar.tscn" id="3"]
 [ext_resource type="Shader" uid="uid://dj5tkpk5ygvbx" path="res://assets/shaders/hit_flash.gdshader" id="shader"]
@@ -10,7 +11,7 @@
 radius = 50.0
 
 [sub_resource type="CircleShape2D" id="range"]
-radius = 170.0
+radius = 230.0
 
 [sub_resource type="ShaderMaterial" id="flash"]
 resource_local_to_scene = true
@@ -22,6 +23,7 @@ collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 art = ExtResource("art")
+projectile_art = ExtResource("bolt")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("body")
@@ -32,20 +34,20 @@ collision_layer = 0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
 shape = SubResource("range")
 
-[node name="Visual" type="Node2D" parent="."]
+[node name="Visual" type="Node2D" parent="." groups=["hit_feedback"]]
 material = SubResource("flash")
 script = ExtResource("2")
 punch_scale = 1.06
 
 [node name="Sprite2D" type="Sprite2D" parent="Visual"]
 use_parent_material = true
-position = Vector2(0, -33)
+position = Vector2(0, -8)
 scale = Vector2(0.45, 0.45)
 texture = ExtResource("art")
 
 [node name="HealthBar" parent="." instance=ExtResource("3")]
 offset_left = -48.0
-offset_top = -126.0
+offset_top = -100.0
 offset_right = 48.0
-offset_bottom = -104.0
+offset_bottom = -78.0
 show_numbers = true

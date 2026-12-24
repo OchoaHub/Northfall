@@ -20,8 +20,14 @@ func _process(delta: float) -> void:
 	_elapsed += delta
 	queue_redraw()
 
-func contains(point: Vector2) -> bool:
-	return valid_area.has_point(point)
+func accepts(card: CardData, point: Vector2) -> bool:
+	if not valid_area.has_point(point):
+		return false
+	for member_position in card.formation_within(point, valid_area):
+		for tower in _friendly_towers():
+			if member_position.distance_to(tower.global_position) < tower.body_radius + card.body_radius():
+				return false
+	return true
 
 func preview(card: CardData, pointer: Vector2) -> void:
 	_card = card
@@ -35,6 +41,13 @@ func clear() -> void:
 	visible = false
 	set_process(false)
 
+func _friendly_towers() -> Array[Tower]:
+	var towers: Array[Tower] = []
+	for tower: Tower in get_tree().get_nodes_in_group("towers"):
+		if tower.team == Team.PLAYER and tower.get_entity().is_alive():
+			towers.append(tower)
+	return towers
+
 func _draw() -> void:
 	if _card == null:
 		return
@@ -42,11 +55,14 @@ func _draw() -> void:
 	draw_rect(valid_area, Color(VALID_COLOR, 0.14 + 0.08 * pulse))
 	draw_rect(valid_area, Color(VALID_COLOR, 0.65 + 0.35 * pulse), false, 5.0)
 	draw_rect(forbidden_area, Color(INVALID_COLOR, 0.2))
+	for tower in _friendly_towers():
+		draw_circle(tower.global_position, tower.body_radius, Color(INVALID_COLOR, 0.3))
+		draw_arc(tower.global_position, tower.body_radius, 0.0, TAU, 48, Color(INVALID_COLOR, 0.8), 3.0, true)
 	if _pointer.y < valid_area.end.y + RING_RADIUS:
 		_draw_ghost()
 
 func _draw_ghost() -> void:
-	var is_valid: bool = contains(_pointer)
+	var is_valid: bool = accepts(_card, _pointer)
 	var color: Color = VALID_COLOR if is_valid else INVALID_COLOR
 	var positions: PackedVector2Array = _card.formation_within(_pointer, valid_area) if is_valid else _card.formation_at(_pointer)
 	for member_position in positions:

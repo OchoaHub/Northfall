@@ -3,7 +3,7 @@ extends CharacterBody2D
 
 const PLAYER_TOKEN: Texture2D = preload("res://assets/sprites/units/token_player.svg")
 const ENEMY_TOKEN: Texture2D = preload("res://assets/sprites/units/token_enemy.svg")
-const BASE_BODY_RADIUS: float = 24.0
+const ENGAGEMENT_LEASH: float = 40.0
 const SEPARATION_SPEED: float = 130.0
 const MIN_PACE_VARIATION: float = 0.05
 const MAX_PACE_VARIATION: float = 0.1
@@ -19,6 +19,7 @@ const FIELD: Rect2 = Rect2(24.0, 40.0, 752.0, 980.0)
 @onready var figure: Sprite2D = $Visual/Art/Figure
 @onready var health_bar: HealthBar = $HealthBar
 @onready var game_manager: Node = get_tree().get_first_node_in_group("game_manager")
+@onready var projectile_layer: Node = get_tree().get_first_node_in_group("projectile_layer")
 @onready var river: River = get_tree().get_first_node_in_group("river")
 
 var target: Node2D = null
@@ -44,7 +45,8 @@ func _exit_tree() -> void:
 
 func _physics_process(delta: float) -> void:
 	attack_timer = maxf(attack_timer - delta, 0.0)
-	target = game_manager.find_nearest_enemy(global_position, team)
+	if not _is_engaged():
+		target = game_manager.find_nearest_enemy(global_position, team)
 	velocity = _separation_velocity()
 	motion.is_walking = target != null and not _is_in_attack_range(target)
 	if motion.is_walking:
@@ -60,18 +62,29 @@ func get_entity() -> Entity:
 	return entity
 
 func get_body_radius() -> float:
-	return BASE_BODY_RADIUS * card.visual_scale
+	return card.body_radius()
+
+func _is_engaged() -> bool:
+	if not is_instance_valid(target) or not target.get_entity().is_alive():
+		return false
+	return _distance_beyond_reach(target) <= ENGAGEMENT_LEASH
 
 func _is_in_attack_range(candidate: Node2D) -> bool:
+	return _distance_beyond_reach(candidate) <= 0.0
+
+func _distance_beyond_reach(candidate: Node2D) -> float:
 	var reach: float = card.attack_range + get_body_radius() + candidate.get_body_radius()
-	return global_position.distance_to(candidate.global_position) <= reach
+	return global_position.distance_to(candidate.global_position) - reach
 
 func _attack(victim: Node2D) -> void:
 	if attack_timer > 0.0:
 		return
 	attack_timer = card.attack_cooldown
 	motion.lunge(global_position.direction_to(victim.global_position))
-	victim.take_damage(card.damage)
+	if card.projectile_art == null:
+		victim.take_damage(card.damage)
+	else:
+		Projectile.launch(projectile_layer, card.projectile_art, global_position, victim, card.damage)
 
 func _heading_to(destination: Node2D) -> Vector2:
 	var waypoint: Vector2 = river.next_waypoint(global_position, destination.global_position)

@@ -9,6 +9,7 @@ script = ExtResource("1_data")
 card_name = "Thrall de Escudo"
 role = "Enjambre / Bait"
 target_type = "Tierra"
+description = "Tres thralls frágiles y veloces para rodear y distraer."
 icon = ExtResource("2_icon")
 enemy_icon = ExtResource("3_enemy")
 elixir_cost = 2

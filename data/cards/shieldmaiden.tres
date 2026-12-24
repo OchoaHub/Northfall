@@ -6,6 +6,9 @@
 [resource]
 script = ExtResource("1_data")
 card_name = "Shieldmaiden"
+role = "Defensora"
+target_type = "Tierra"
+description = "Resistente y con lanza de mayor alcance."
 icon = ExtResource("2_icon")
 elixir_cost = 4
 max_health = 165

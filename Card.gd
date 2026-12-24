@@ -34,7 +34,6 @@ func assign(card_data: CardData) -> void:
 	cost_label.text = str(data.elixir_cost)
 	squad_label.text = "x%d" % data.squad_size()
 	squad_label.visible = data.squad_size() > 1
-	tooltip_text = " · ".join([data.role, data.target_type].filter(func(text: String) -> bool: return not text.is_empty()))
 	icon_rect.scale = Vector2.ONE * 0.4
 	create_tween().tween_property(icon_rect, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
@@ -63,6 +62,10 @@ func _input(event: InputEvent) -> void:
 			dragged.emit(self, get_global_mouse_position())
 		else:
 			_end_drag()
+
+func cancel_drag() -> void:
+	if dragging:
+		_end_drag()
 
 func _begin_drag() -> void:
 	dragging = true

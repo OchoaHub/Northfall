@@ -6,6 +6,9 @@
 [resource]
 script = ExtResource("1_data")
 card_name = "Berserker"
+role = "Daño cuerpo a cuerpo"
+target_type = "Tierra"
+description = "Golpes brutales con dos hachas."
 icon = ExtResource("2_icon")
 elixir_cost = 4
 max_health = 110

@@ -2,15 +2,20 @@
 
 [ext_resource type="Script" uid="uid://bpgb4vmjccmu2" path="res://CardData.gd" id="1_data"]
 [ext_resource type="Texture2D" uid="uid://cslqom83s2ou5" path="res://assets/sprites/units/archer.svg" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://cn6otp7bjicuv" path="res://assets/sprites/projectiles/arrow.svg" id="3_arrow"]
 
 [resource]
 script = ExtResource("1_data")
 card_name = "Archer"
+role = "Tirador"
+target_type = "Tierra"
+description = "Dispara flechas a distancia. Protégela con tropas delante."
 icon = ExtResource("2_icon")
 elixir_cost = 3
 max_health = 80
 damage = 16
 speed = 150.0
-attack_range = 220.0
+attack_range = 150.0
+projectile_art = ExtResource("3_arrow")
 attack_cooldown = 0.85
 visual_scale = 0.9

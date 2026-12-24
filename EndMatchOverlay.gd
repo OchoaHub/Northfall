@@ -3,8 +3,13 @@ extends CanvasLayer
 
 signal restart_requested
 
+enum Outcome { VICTORY, DEFEAT, DRAW }
+
 const VICTORY_COLOR: Color = Color(1.0, 0.82, 0.38)
 const DEFEAT_COLOR: Color = Color(0.93, 0.36, 0.3)
+const DRAW_COLOR: Color = Color(0.68, 0.84, 0.96)
+const TITLE_SIZE: int = 84
+const DRAW_TITLE_SIZE: int = 58
 
 @onready var dimmer: ColorRect = $Dimmer
 @onready var banner: Control = $Banner
@@ -16,16 +21,26 @@ const DEFEAT_COLOR: Color = Color(0.93, 0.36, 0.3)
 
 func _ready() -> void:
 	visible = false
-	restart_button.pressed.connect(restart_requested.emit)
+	restart_button.pressed.connect(restart_requested.emit, CONNECT_ONE_SHOT)
 
-func show_result(player_won: bool) -> void:
-	title_label.text = "VICTORY" if player_won else "DEFEAT"
-	title_label.add_theme_color_override("font_color", VICTORY_COLOR if player_won else DEFEAT_COLOR)
-	subtitle_label.text = "The enemy fortress has fallen" if player_won else "Your fortress has fallen"
+func show_result(outcome: Outcome) -> void:
+	match outcome:
+		Outcome.VICTORY:
+			_write_banner("VICTORY", "The enemy fortress has fallen", VICTORY_COLOR, TITLE_SIZE)
+		Outcome.DEFEAT:
+			_write_banner("DEFEAT", "Your fortress has fallen", DEFEAT_COLOR, TITLE_SIZE)
+		Outcome.DRAW:
+			_write_banner("DRAW / EMPATE", "Both fortresses have fallen", DRAW_COLOR, DRAW_TITLE_SIZE)
 	visible = true
 	embers.emitting = true
-	confetti.emitting = player_won
+	confetti.emitting = outcome == Outcome.VICTORY
 	_animate_entrance()
+
+func _write_banner(title: String, subtitle: String, color: Color, font_size: int) -> void:
+	title_label.text = title
+	title_label.add_theme_color_override("font_color", color)
+	title_label.add_theme_font_size_override("font_size", font_size)
+	subtitle_label.text = subtitle
 
 func _animate_entrance() -> void:
 	dimmer.modulate.a = 0.0

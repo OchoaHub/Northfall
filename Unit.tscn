@@ -24,7 +24,7 @@ script = ExtResource("1")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("body")
 
-[node name="Visual" type="Node2D" parent="."]
+[node name="Visual" type="Node2D" parent="." groups=["hit_feedback"]]
 material = SubResource("flash")
 script = ExtResource("2")
 
