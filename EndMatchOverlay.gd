@@ -23,14 +23,17 @@ func _ready() -> void:
 	visible = false
 	restart_button.pressed.connect(restart_requested.emit, CONNECT_ONE_SHOT)
 
-func show_result(outcome: Outcome) -> void:
+func show_result(outcome: Outcome, by_timeout: bool = false) -> void:
 	match outcome:
 		Outcome.VICTORY:
-			_write_banner("VICTORY", "The enemy fortress has fallen", VICTORY_COLOR, TITLE_SIZE)
+			var subtitle: String = "Time is up — you hold the advantage" if by_timeout else "The enemy fortress has fallen"
+			_write_banner("VICTORY", subtitle, VICTORY_COLOR, TITLE_SIZE)
 		Outcome.DEFEAT:
-			_write_banner("DEFEAT", "Your fortress has fallen", DEFEAT_COLOR, TITLE_SIZE)
+			var subtitle: String = "Time is up — the enemy holds the advantage" if by_timeout else "Your fortress has fallen"
+			_write_banner("DEFEAT", subtitle, DEFEAT_COLOR, TITLE_SIZE)
 		Outcome.DRAW:
-			_write_banner("DRAW / EMPATE", "Both fortresses have fallen", DRAW_COLOR, DRAW_TITLE_SIZE)
+			var subtitle: String = "Time is up — an even battle" if by_timeout else "Both fortresses have fallen"
+			_write_banner("DRAW / EMPATE", subtitle, DRAW_COLOR, DRAW_TITLE_SIZE)
 	visible = true
 	embers.emitting = true
 	confetti.emitting = outcome == Outcome.VICTORY

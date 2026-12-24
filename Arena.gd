@@ -10,9 +10,11 @@ const UNIT_SCENE: PackedScene = preload("res://Unit.tscn")
 @onready var enemy_commander: EnemyCommander = $EnemyCommander
 @onready var elixir_bar: ElixirBar = $UI/ElixirBar
 @onready var hand: Hand = $UI/Hand
+@onready var match_timer: MatchTimer = $UI/MatchTimer
 @onready var end_match_overlay: EndMatchOverlay = $EndMatchOverlay
 
 var fallen_teams: Array[int] = []
+var match_finished: bool = false
 
 func _ready() -> void:
 	player_king.get_entity().died.connect(_on_king_died.bind(Team.PLAYER))
@@ -22,11 +24,12 @@ func _ready() -> void:
 	hand.card_dragged.connect(_on_card_dragged)
 	hand.card_dropped.connect(_on_card_dropped)
 	hand.drag_ended.connect(spawn_zone.clear)
+	match_timer.expired.connect(_on_time_expired)
 	end_match_overlay.restart_requested.connect(_restart_match)
 	_on_elixir_changed(elixir.amount)
 
 func can_play(card: CardData, world_position: Vector2) -> bool:
-	return fallen_teams.is_empty() and spawn_zone.accepts(card, world_position) and elixir.can_afford(card.elixir_cost)
+	return not match_finished and fallen_teams.is_empty() and spawn_zone.accepts(card, world_position) and elixir.can_afford(card.elixir_cost)
 
 func _on_card_dragged(card: Card, pointer: Vector2) -> void:
 	spawn_zone.preview(card.data, pointer)
@@ -52,21 +55,48 @@ func _spawn_squad(card: CardData, center: Vector2, area: Rect2, team: int) -> vo
 		battlefield.add_child(unit)
 
 func _on_king_died(team: int) -> void:
-	if fallen_teams.is_empty():
+	if not match_finished and fallen_teams.is_empty():
 		_finish_match.call_deferred()
 	fallen_teams.append(team)
 
+func _on_time_expired() -> void:
+	if not match_finished and fallen_teams.is_empty():
+		_finish_match.call_deferred()
+
 func _finish_match() -> void:
+	if match_finished:
+		return
+	match_finished = true
 	hand.cancel_drag()
 	get_tree().call_group("projectiles", "queue_free")
 	get_tree().call_group("hit_feedback", "reset")
 	get_tree().paused = true
-	end_match_overlay.show_result(_outcome())
+	end_match_overlay.show_result(_outcome(), fallen_teams.is_empty())
 
 func _outcome() -> EndMatchOverlay.Outcome:
-	if fallen_teams.size() > 1:
-		return EndMatchOverlay.Outcome.DRAW
-	return EndMatchOverlay.Outcome.VICTORY if fallen_teams.has(Team.ENEMY) else EndMatchOverlay.Outcome.DEFEAT
+	if not fallen_teams.is_empty():
+		if fallen_teams.size() > 1:
+			return EndMatchOverlay.Outcome.DRAW
+		return EndMatchOverlay.Outcome.VICTORY if fallen_teams.has(Team.ENEMY) else EndMatchOverlay.Outcome.DEFEAT
+	return _timeout_outcome()
+
+func _timeout_outcome() -> EndMatchOverlay.Outcome:
+	var player: Dictionary = _tower_summary(Team.PLAYER)
+	var enemy: Dictionary = _tower_summary(Team.ENEMY)
+	if player.count != enemy.count:
+		return EndMatchOverlay.Outcome.VICTORY if player.count > enemy.count else EndMatchOverlay.Outcome.DEFEAT
+	if player.health != enemy.health:
+		return EndMatchOverlay.Outcome.VICTORY if player.health > enemy.health else EndMatchOverlay.Outcome.DEFEAT
+	return EndMatchOverlay.Outcome.DRAW
+
+func _tower_summary(team: int) -> Dictionary:
+	var count: int = 0
+	var health: int = 0
+	for tower: Tower in get_tree().get_nodes_in_group("towers"):
+		if tower.team == team and tower.get_entity().is_alive():
+			count += 1
+			health += tower.get_entity().health
+	return {"count": count, "health": health}
 
 func _restart_match() -> void:
 	get_tree().paused = false

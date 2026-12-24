@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://bsxil0fvaa53w" path="res://Hand.tscn" id="hand"]
 [ext_resource type="PackedScene" uid="uid://bglt5b57fdvfn" path="res://ElixirBar.tscn" id="elixir_bar"]
 [ext_resource type="PackedScene" uid="uid://cm7ph25tchnwy" path="res://EndMatchOverlay.tscn" id="overlay"]
+[ext_resource type="PackedScene" uid="uid://kvefrjltt2qu" path="res://MatchTimer.tscn" id="match_timer"]
 [ext_resource type="Texture2D" uid="uid://dwm1b1afxi43h" path="res://assets/sprites/terrain/ground.svg" id="ground"]
 [ext_resource type="Texture2D" uid="uid://u3gnlrkl8sa5" path="res://assets/sprites/terrain/river.svg" id="river"]
 [ext_resource type="Texture2D" uid="uid://cbbe21yi6ys41" path="res://assets/sprites/terrain/bridge.svg" id="bridge"]
@@ -271,5 +272,11 @@ offset_left = 14.0
 offset_top = 1042.0
 offset_right = 786.0
 offset_bottom = 1086.0
+
+[node name="MatchTimer" parent="UI" instance=ExtResource("match_timer")]
+offset_left = 670.0
+offset_top = 12.0
+offset_right = 786.0
+offset_bottom = 56.0
 
 [node name="EndMatchOverlay" parent="." instance=ExtResource("overlay")]
