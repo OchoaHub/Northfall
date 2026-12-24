@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://c7lqqvdqjksyg"]
+
+[ext_resource type="Script" uid="uid://bpgb4vmjccmu2" path="res://CardData.gd" id="1_data"]
+[ext_resource type="Texture2D" uid="uid://cslqom83s2ou5" path="res://assets/sprites/units/archer.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+card_name = "Archer"
+icon = ExtResource("2_icon")
+elixir_cost = 3
+max_health = 80
+damage = 16
+speed = 150.0
+attack_range = 220.0
+attack_cooldown = 0.85
+visual_scale = 0.9

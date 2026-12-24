@@ -1,82 +1,74 @@
+class_name Card
 extends Control
 
-const AFFORDABLE_MODULATE: Color = Color(1.0, 1.0, 1.0, 1.0)
-const UNAFFORDABLE_MODULATE: Color = Color(0.45, 0.45, 0.52, 0.75)
+signal dragged(card: Card, pointer: Vector2)
+signal dropped(card: Card, pointer: Vector2)
+signal drag_ended
 
-@export var unit_scene: PackedScene
-@export var card_name: String = "Knight"
-@export var elixir_cost: int = 3
-@export var unit_health: int = 120
-@export var unit_damage: int = 18
-@export var unit_speed: float = 140.0
-@export var unit_attack_range: float = 36.0
-@export var unit_attack_cooldown: float = 0.9
-@export var unit_visual_scale: float = 1.0
-@export var card_tint: Color = Color(1.0, 1.0, 1.0, 1.0)
+const AFFORDABLE_MODULATE: Color = Color.WHITE
+const UNAFFORDABLE_MODULATE: Color = Color(0.42, 0.44, 0.52)
+const COST_COLOR: Color = Color.WHITE
+const UNAFFORDABLE_COST_COLOR: Color = Color(1.0, 0.55, 0.5)
+const DRAG_Z_INDEX: int = 10
 
-@onready var icon_rect: TextureRect = $TextureRect
-@onready var name_label: Label = $NameLabel
-@onready var cost_label: Label = $CostLabel
+@onready var face: Control = $Face
+@onready var body: Panel = $Face/Body
+@onready var icon_rect: TextureRect = $Face/Body/Icon
+@onready var name_label: Label = $Face/Body/NameLabel
+@onready var cost_label: Label = $Face/CostBadge/CostLabel
 
+var data: CardData = null
 var dragging: bool = false
 var grab_offset: Vector2 = Vector2.ZERO
 var home_position: Vector2 = Vector2.ZERO
-var home_z_index: int = 0
 var _is_affordable: bool = true
 
 func _ready() -> void:
 	home_position = position
-	home_z_index = z_index
-	name_label.text = card_name
-	cost_label.text = str(elixir_cost)
-	icon_rect.modulate = card_tint
+
+func assign(card_data: CardData) -> void:
+	data = card_data
+	icon_rect.texture = data.icon
+	name_label.text = data.card_name
+	cost_label.text = str(data.elixir_cost)
+	icon_rect.scale = Vector2.ONE * 0.4
+	create_tween().tween_property(icon_rect, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func set_affordable(affordable: bool) -> void:
 	_is_affordable = affordable
-	modulate = AFFORDABLE_MODULATE if affordable else UNAFFORDABLE_MODULATE
-	if not affordable and dragging:
-		_end_drag()
+	body.modulate = AFFORDABLE_MODULATE if affordable else UNAFFORDABLE_MODULATE
+	cost_label.self_modulate = COST_COLOR if affordable else UNAFFORDABLE_COST_COLOR
 
-func get_unit_stats() -> Dictionary:
-	return {
-		"unit_name": card_name,
-		"max_health": unit_health,
-		"damage": unit_damage,
-		"speed": unit_speed,
-		"attack_range": unit_attack_range,
-		"attack_cooldown": unit_attack_cooldown,
-		"visual_scale": unit_visual_scale,
-	}
+func set_face_visible(is_face_visible: bool) -> void:
+	face.visible = is_face_visible
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		if _is_affordable and unit_scene != null:
+		if _is_affordable:
 			_begin_drag()
 
 func _input(event: InputEvent) -> void:
 	if not dragging:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-		_attempt_drop()
+		dropped.emit(self, get_global_mouse_position())
 		_end_drag()
 	elif event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			global_position = get_global_mouse_position() - grab_offset
+			dragged.emit(self, get_global_mouse_position())
 		else:
 			_end_drag()
 
 func _begin_drag() -> void:
 	dragging = true
 	grab_offset = get_global_mouse_position() - global_position
-	z_index = 100
+	z_index = DRAG_Z_INDEX
+	dragged.emit(self, get_global_mouse_position())
 
 func _end_drag() -> void:
 	dragging = false
-	z_index = home_z_index
+	z_index = 0
 	position = home_position
-
-func _attempt_drop() -> void:
-	var arena := get_tree().get_first_node_in_group("arena")
-	if arena == null or not arena.has_method("try_play_card"):
-		return
-	arena.try_play_card(self, get_global_mouse_position())
+	set_face_visible(true)
+	drag_ended.emit()

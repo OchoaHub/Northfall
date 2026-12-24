@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" format=3 uid="uid://cqx4kqpjsgyjj"]
+
+[ext_resource type="Script" uid="uid://bpgb4vmjccmu2" path="res://CardData.gd" id="1_data"]
+[ext_resource type="Texture2D" uid="uid://nqrxdlt8y5ax" path="res://assets/sprites/units/knight.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_data")
+card_name = "Knight"
+icon = ExtResource("2_icon")
+elixir_cost = 3
+max_health = 120
+damage = 18
+speed = 140.0
+attack_range = 36.0
+attack_cooldown = 0.9
+visual_scale = 1.0

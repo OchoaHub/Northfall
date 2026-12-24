@@ -1,60 +1,51 @@
+class_name Unit
 extends CharacterBody2D
 
-const PLAYER_TEAM: int = 1
-const BASE_SPRITE_SCALE: float = 0.45
-const PLAYER_TINT: Color = Color(0.4, 0.72, 1.0, 1.0)
-const ENEMY_TINT: Color = Color(1.0, 0.4, 0.4, 1.0)
-const PLAYER_BAR_COLOR: Color = Color(0.2, 0.75, 0.45, 1.0)
-const ENEMY_BAR_COLOR: Color = Color(0.95, 0.25, 0.25, 1.0)
+const PLAYER_TOKEN: Texture2D = preload("res://assets/sprites/units/token_player.svg")
+const ENEMY_TOKEN: Texture2D = preload("res://assets/sprites/units/token_enemy.svg")
+const BASE_BODY_RADIUS: float = 24.0
+const SEPARATION_SPEED: float = 130.0
+const FIELD: Rect2 = Rect2(24.0, 40.0, 752.0, 980.0)
+
+@export var card: CardData
+@export var team: int = Team.PLAYER
 
 @onready var entity: Entity = Entity.new()
-@onready var sprite: Sprite2D = $Sprite2D
-@onready var health_bar: ProgressBar = $UI/HealthBar
+@onready var visual: HitFeedback = $Visual
+@onready var art: Node2D = $Visual/Art
+@onready var token: Sprite2D = $Visual/Art/Token
+@onready var figure: Sprite2D = $Visual/Art/Figure
+@onready var health_bar: HealthBar = $HealthBar
+@onready var game_manager: Node = get_tree().get_first_node_in_group("game_manager")
+@onready var river: River = get_tree().get_first_node_in_group("river")
 
-@export var unit_name: String = "Knight"
-@export var max_health: int = 120
-@export var speed: float = 140.0
-@export var damage: int = 18
-@export var attack_range: float = 36.0
-@export var attack_cooldown: float = 0.9
-@export var team: int = 1
-@export var body_radius: float = 24.0
-@export var visual_scale: float = 1.0
-
-var attack_timer: float = 0.0
 var target: Node2D = null
+var attack_timer: float = 0.0
 
-func configure(stats: Dictionary, assigned_team: int) -> void:
+func configure(assigned_card: CardData, assigned_team: int) -> void:
+	card = assigned_card
 	team = assigned_team
-	unit_name = stats.get("unit_name", unit_name)
-	max_health = stats.get("max_health", max_health)
-	speed = stats.get("speed", speed)
-	damage = stats.get("damage", damage)
-	attack_range = stats.get("attack_range", attack_range)
-	attack_cooldown = stats.get("attack_cooldown", attack_cooldown)
-	visual_scale = stats.get("visual_scale", visual_scale)
 
 func _ready() -> void:
-	entity.setup(self, max_health, team)
+	add_child(entity)
+	entity.setup(self, card.max_health, team)
 	entity.health_changed.connect(_on_health_changed)
-	_apply_team_visuals()
-	_configure_health_bar()
-	_register_with_game_manager()
+	_apply_visuals()
+	game_manager.register_combatant(self)
 
 func _exit_tree() -> void:
-	var game_manager := _get_game_manager()
-	if game_manager:
-		game_manager.unregister_combatant(self)
+	game_manager.unregister_combatant(self)
 
 func _physics_process(delta: float) -> void:
-	target = _acquire_target()
-	if target != null and _is_in_attack_range(target):
-		velocity = Vector2.ZERO
-		_perform_attack(delta)
-	else:
-		velocity = _compute_move_velocity()
-		attack_timer = maxf(attack_timer - delta, 0.0)
-	move_and_slide()
+	attack_timer = maxf(attack_timer - delta, 0.0)
+	target = game_manager.find_nearest_enemy(global_position, team)
+	velocity = _separation_velocity()
+	if target != null:
+		if _is_in_attack_range(target):
+			_attack(target)
+		else:
+			velocity += _heading_to(target) * card.speed
+	_move()
 
 func take_damage(amount: int) -> void:
 	entity.take_damage(amount)
@@ -63,57 +54,65 @@ func get_entity() -> Entity:
 	return entity
 
 func get_body_radius() -> float:
-	return body_radius * visual_scale
-
-func _acquire_target() -> Node2D:
-	var game_manager := _get_game_manager()
-	if game_manager == null:
-		return null
-	return game_manager.find_nearest_enemy(global_position, entity.get_team())
+	return BASE_BODY_RADIUS * card.visual_scale
 
 func _is_in_attack_range(candidate: Node2D) -> bool:
-	var target_radius: float = candidate.get_body_radius() if candidate.has_method("get_body_radius") else 24.0
-	var effective_range: float = attack_range + get_body_radius() + target_radius
-	return global_position.distance_to(candidate.global_position) <= effective_range
+	var reach: float = card.attack_range + get_body_radius() + candidate.get_body_radius()
+	return global_position.distance_to(candidate.global_position) <= reach
 
-func _compute_move_velocity() -> Vector2:
-	if target != null and is_instance_valid(target):
-		return global_position.direction_to(target.global_position) * speed
-	var fallback_direction := Vector2.UP if entity.get_team() == PLAYER_TEAM else Vector2.DOWN
-	return fallback_direction * speed
+func _attack(victim: Node2D) -> void:
+	if attack_timer > 0.0:
+		return
+	attack_timer = card.attack_cooldown
+	victim.take_damage(card.damage)
 
-func _perform_attack(delta: float) -> void:
-	attack_timer -= delta
-	if attack_timer <= 0.0 and target != null and is_instance_valid(target):
-		target.take_damage(damage)
-		attack_timer = attack_cooldown
+func _heading_to(destination: Node2D) -> Vector2:
+	var waypoint: Vector2 = river.next_waypoint(global_position, destination.global_position)
+	var direction: Vector2 = global_position.direction_to(waypoint)
+	for tower in get_tree().get_nodes_in_group("towers"):
+		if tower != destination:
+			direction = _steer_around(direction, tower)
+	return direction
 
-func _apply_team_visuals() -> void:
-	var sprite_scale: float = BASE_SPRITE_SCALE * visual_scale
-	sprite.scale = Vector2(sprite_scale, sprite_scale)
-	sprite.modulate = PLAYER_TINT if entity.get_team() == PLAYER_TEAM else ENEMY_TINT
+func _steer_around(direction: Vector2, tower: Node2D) -> Vector2:
+	var offset: Vector2 = global_position - tower.global_position
+	var clearance: float = get_body_radius() + tower.get_body_radius()
+	if offset.length() > clearance or direction.dot(offset) >= 0.0:
+		return direction
+	var outward: Vector2 = offset.normalized()
+	var tangent: Vector2 = outward.orthogonal()
+	if tangent.dot(direction) < 0.0:
+		tangent = -tangent
+	return (tangent + outward * 0.2).normalized()
 
-func _configure_health_bar() -> void:
-	var base_style := health_bar.get_theme_stylebox("fill")
-	if base_style is StyleBoxFlat:
-		var team_style: StyleBoxFlat = base_style.duplicate()
-		team_style.bg_color = PLAYER_BAR_COLOR if entity.get_team() == PLAYER_TEAM else ENEMY_BAR_COLOR
-		health_bar.add_theme_stylebox_override("fill", team_style)
-	health_bar.max_value = entity.max_health
-	health_bar.value = entity.health
+func _separation_velocity() -> Vector2:
+	var push: Vector2 = Vector2.ZERO
+	for ally in game_manager.get_allies_of(team):
+		if ally == self or not ally is Unit:
+			continue
+		var offset: Vector2 = global_position - ally.global_position
+		var spacing: float = get_body_radius() + ally.get_body_radius()
+		if offset.is_zero_approx():
+			push += Vector2.RIGHT.rotated(float(get_instance_id() % 628) * 0.01)
+		elif offset.length() < spacing:
+			push += offset.normalized() * (1.0 - offset.length() / spacing)
+	return push.limit_length() * SEPARATION_SPEED
+
+func _move() -> void:
+	var previous: Vector2 = global_position
+	move_and_slide()
+	global_position = river.constrain(previous, global_position).clamp(FIELD.position, FIELD.end)
+
+func _apply_visuals() -> void:
+	token.texture = PLAYER_TOKEN if team == Team.PLAYER else ENEMY_TOKEN
+	figure.texture = card.icon
+	art.scale = Vector2.ONE * card.visual_scale
+	health_bar.position.y = -44.0 * card.visual_scale - health_bar.size.y
+	health_bar.set_team(team)
+	health_bar.show_health(entity.health, entity.max_health)
 	health_bar.visible = false
 
-func _on_health_changed(current: int, max_value: int) -> void:
-	health_bar.max_value = max_value
-	health_bar.value = current
-	health_bar.visible = current < max_value
-
-func _register_with_game_manager() -> void:
-	var game_manager := _get_game_manager()
-	if game_manager:
-		game_manager.register_combatant(self)
-
-func _get_game_manager() -> Node:
-	if get_tree() == null:
-		return null
-	return get_tree().get_first_node_in_group("game_manager")
+func _on_health_changed(current: int, maximum: int) -> void:
+	health_bar.show_health(current, maximum)
+	health_bar.visible = current < maximum
+	visual.play()

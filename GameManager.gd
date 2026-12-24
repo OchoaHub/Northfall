@@ -10,16 +10,14 @@ func unregister_combatant(combatant: Node2D) -> void:
 	combatants.erase(combatant)
 
 func get_enemies_of(team: int) -> Array[Node2D]:
-	var enemies: Array[Node2D] = []
-	for combatant in combatants:
-		if not is_instance_valid(combatant):
-			continue
-		if not combatant.has_method("get_entity"):
-			continue
-		var combatant_entity: Entity = combatant.get_entity()
-		if combatant_entity.is_alive() and combatant_entity.is_enemy_of(team):
-			enemies.append(combatant)
-	return enemies
+	return combatants.filter(func(combatant: Node2D) -> bool:
+		var entity: Entity = combatant.get_entity()
+		return entity.is_alive() and entity.is_enemy_of(team))
+
+func get_allies_of(team: int) -> Array[Node2D]:
+	return combatants.filter(func(combatant: Node2D) -> bool:
+		var entity: Entity = combatant.get_entity()
+		return entity.is_alive() and entity.get_team() == team)
 
 func find_nearest_enemy(origin: Vector2, team: int) -> Node2D:
 	var nearest: Node2D = null
